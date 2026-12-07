@@ -72,6 +72,14 @@
         <audio id="user-audio" controls crossorigin="anonymous"></audio>
       </div>
 
+      <div class="felucca-deck" aria-label="Synth audio tracks rendered by agent-felucca">
+        <div class="felucca-deck-head">
+          <span class="mono-label">SYNTH AUDIO DECK · POWERED BY <a class="inline-cyan" href="https://ehartye.github.io/agent-felucca/" target="_blank" rel="noopener">AGENT-FELUCCA (MIT) ↗</a></span>
+          <button type="button" id="btn-try-sprites" class="pill active">Try Agent Sprites Stage</button>
+        </div>
+        <div id="felucca-track-grid" class="felucca-track-grid"></div>
+      </div>
+
       <div class="stinger-deck">
         <div class="mono-label">15 MOMENTARY VJ STINGERS (HOLD PAD OR KEYS Q–I / A–J)</div>
         <div id="stinger-grid" class="stinger-grid"></div>
@@ -137,9 +145,30 @@
     </aside>
   </main>
 
+  <section class="companion-strip" aria-label="Companion creative tools">
+    <article class="companion-card">
+      <div class="mono-label cyan">VISUALIZATION × PIXEL WORLDS · MIT</div>
+      <h2>Pixel Worlds &amp; Normal-Mapped Characters by <code>agent-sprites</code></h2>
+      <p>Scene 10 (<strong>Agent Sprites Stage</strong>) renders real editable Aseprite atlases and 2D normal maps — <em>The Last Train</em>, <em>Dusk Shrine</em>, <em>Marmalade</em>, and <em>Tessel</em> — lit live by audio-reactive point lamps.</p>
+      <div class="companion-links">
+        <a class="btn btn-primary" href="https://ehartye.github.io/agent-sprites/" target="_blank" rel="noopener">Explore Agent Sprites Field Guide ↗</a>
+        <a class="btn" href="https://github.com/ehartye/agent-sprites" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </article>
+    <article class="companion-card">
+      <div class="mono-label cyan">AUDIO × 9-ENGINE WASM SYNTH · MIT</div>
+      <h2>48 kHz Synth Soundtracks by <code>agent-felucca</code></h2>
+      <p>Every built-in demo track above (<em>Neon Groovebox 909</em>, <em>Pocket Chiptune</em>, <em>Midnight Acid 303</em>, <em>Silk Road Resonator</em>) was synthesized deterministically in 102 KB MIT WebAssembly across <code>FM6</code>, <code>ANALOG</code>, <code>LOFI</code>, <code>PHYS</code>, <code>WHEEL</code>, and <code>DRUM</code>.</p>
+      <div class="companion-links">
+        <a class="btn btn-primary" href="https://ehartye.github.io/agent-felucca/" target="_blank" rel="noopener">Play 9-Engine Synth Lab ↗</a>
+        <a class="btn" href="https://github.com/ehartye/agent-felucca" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </article>
+  </section>
+
   <footer class="rack-footer">
     <span><strong>agent-vizard</strong> · MPL-2.0 · Powered by <a href="https://github.com/grownseed/vizardfm" target="_blank" rel="noopener">VizardFM</a></span>
-    <span>Pair with <a href="https://ehartye.github.io/agent-felucca/" target="_blank" rel="noopener">agent-felucca</a> (MIT 9-engine synth)</span>
+    <span>Audio by <a href="https://ehartye.github.io/agent-felucca/" target="_blank" rel="noopener">agent-felucca</a> (MIT) · Pixel worlds by <a href="https://ehartye.github.io/agent-sprites/" target="_blank" rel="noopener">agent-sprites</a> (MIT)</span>
   </footer>
 
   <script type="module" src="./app.js"></script>

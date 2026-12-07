@@ -12,7 +12,7 @@ const DIST_DIR = join(SITE_DIR, 'dist');
 rmSync(DIST_DIR, { recursive: true, force: true });
 mkdirSync(DIST_DIR, { recursive: true });
 
-for (const file of ['index.html', 'styles.css', 'app.js']) {
+for (const file of ['index.html', 'styles.css', 'app.js', 'sprite-stage.js']) {
   cpSync(join(SITE_DIR, file), join(DIST_DIR, file));
 }
 
