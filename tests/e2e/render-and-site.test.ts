@@ -76,6 +76,8 @@ describe('E2E headless video, GLSL, contact sheet, and GitHub Pages showcase', (
       '.js': 'application/javascript; charset=utf-8',
       '.css': 'text/css; charset=utf-8',
       '.json': 'application/json; charset=utf-8',
+      '.png': 'image/png',
+      '.mp3': 'audio/mpeg',
     };
     const server = createServer((req, res) => {
       const url = new URL(req.url ?? '/', 'http://127.0.0.1');
@@ -115,6 +117,13 @@ describe('E2E headless video, GLSL, contact sheet, and GitHub Pages showcase', (
 
       await page.goto(`http://127.0.0.1:${port}/agent-vizard/`, { waitUntil: 'networkidle' });
       await page.waitForTimeout(250);
+      await page.click('#btn-try-sprites');
+      await page.waitForTimeout(250);
+      expect(await page.textContent('#active-scene-readout')).toContain('Agent Sprites Stage');
+      await page.click('.track-btn[data-track-id="neon-groovebox"]');
+      await page.waitForTimeout(150);
+      expect(await page.locator('a[href="https://ehartye.github.io/agent-sprites/"]').count()).toBeGreaterThan(0);
+      expect(await page.locator('a[href="https://ehartye.github.io/agent-felucca/"]').count()).toBeGreaterThan(0);
       await page.click('#mode-hd');
       await page.click('.scene-btn:nth-child(10)'); // Custom GLSL Shader
       await page.click('#btn-compile-glsl');

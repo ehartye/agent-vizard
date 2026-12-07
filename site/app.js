@@ -46,15 +46,35 @@ import {
   formatTalkingHeadParam,
 } from './vendor/vizardfm/bbs/src/scenes/talking_head.js';
 import { Output, Mp4OutputFormat, CanvasSource, BufferTarget } from './vendor/vizardfm/bbs/src/mediabunny.js';
+import {
+  SPRITE_STAGE_DISCRETE,
+  SPRITE_STAGE_PARAM_LABELS,
+  SpriteStageEngine,
+  formatSpriteStageParam,
+} from './sprite-stage.js';
+
+const ALL_SCENE_NAMES = [...SCENE_NAMES, 'Agent Sprites Stage'];
+const ALL_SCENE_PARAM_LABELS = [...SCENE_PARAM_LABELS, SPRITE_STAGE_PARAM_LABELS];
+
+const FELUCCA_TRACKS = [
+  { id: 'neon-groovebox', title: 'Neon Groovebox 909', meta: 'DRUM · FM6 · ANALOG · 124 BPM', bpm: 124, src: './assets/audio/neon-groovebox.mp3' },
+  { id: 'pocket-chiptune', title: 'Pocket Chiptune', meta: 'LOFI · TRIO · NOISE · 134 BPM', bpm: 134, src: './assets/audio/pocket-chiptune.mp3' },
+  { id: 'midnight-acid', title: 'Midnight Acid 303', meta: 'ANALOG · TRIO · PHASE · 126 BPM', bpm: 126, src: './assets/audio/midnight-acid.mp3' },
+  { id: 'silk-road-resonator', title: 'Silk Road Resonator', meta: 'PHYS · WHEEL · FM6 · 108 BPM', bpm: 108, src: './assets/audio/silk-road-resonator.mp3' },
+];
 
 const DISCRETE_BY_SCENE = {
   0: { 0: LOGO_MOTION_NAMES, 1: LOGO_COLOR_NAMES, 2: LOGO_BG_NAMES, 3: LOGO_STYLE_NAMES },
   6: { 0: HORIZON_MAIN_NAMES, 1: HORIZON_BG_NAMES, 2: HORIZON_LAND_NAMES, 3: HORIZON_SKY_NAMES, 4: HORIZON_VIZ_NAMES },
   7: { 0: ZENITH_MAIN_NAMES, 1: ZENITH_BG_NAMES, 2: ZENITH_TROPO_NAMES, 3: ZENITH_GROUND_NAMES, 4: ZENITH_VIZ_NAMES },
   8: { 0: TALKING_HEAD_HOST_NAMES, 1: TALKING_HEAD_DESK_NAMES, 2: TALKING_HEAD_AD_NAMES, 3: TALKING_HEAD_BACKDROP_NAMES, 4: TALKING_HEAD_ATMO_NAMES },
+  10: SPRITE_STAGE_DISCRETE,
 };
 
 const ALL_PRESETS = [
+  { name: 'Last Train × Tessel (agent-sprites)', sceneId: 10, paletteId: 20, params: [32, 32, 24, 32, 128, 190, 140, 100], flags: VIZ_FLAG.BEAT_PUNCH },
+  { name: 'Dusk Shrine × Firefly Lamp (agent-sprites)', sceneId: 10, paletteId: 15, params: [96, 32, 76, 160, 118, 210, 165, 100], flags: VIZ_FLAG.BEAT_PUNCH },
+  { name: 'Marmalade Morning (agent-sprites)', sceneId: 10, paletteId: 14, params: [160, 224, 180, 32, 128, 175, 110, 90], flags: VIZ_FLAG.BEAT_PUNCH },
   ...HORIZON_FACTORY_PRESETS,
   ...ZENITH_FACTORY_PRESETS,
   ...TALKING_HEAD_FACTORY_PRESETS,
@@ -76,6 +96,7 @@ const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').ma
 
 const engine = new VizEngine(canvas);
 engine.dprCap = 1;
+const spriteStage = new SpriteStageEngine('./assets/sprites');
 const audio = new AudioHub();
 
 const state = {
@@ -108,6 +129,7 @@ function formatParam(sceneId, idx, rawVal) {
   if (sceneId === 6) return formatHorizonParam(idx, rawVal);
   if (sceneId === 7) return formatZenithParam(idx, rawVal);
   if (sceneId === 8) return formatTalkingHeadParam(idx, rawVal);
+  if (sceneId === 10) return formatSpriteStageParam(idx, rawVal);
   return `${Math.round((rawVal / 255) * 100)}%`;
 }
 
@@ -129,7 +151,7 @@ function applyMonitorMode(mode) {
 function buildExportProject() {
   const discrete = DISCRETE_BY_SCENE[state.sceneId] || {};
   const namedParams = {};
-  SCENE_PARAM_LABELS[state.sceneId].forEach((lbl, idx) => {
+  ALL_SCENE_PARAM_LABELS[state.sceneId].forEach((lbl, idx) => {
     const opts = discrete[idx];
     const key = lbl.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     if (opts) {
@@ -141,11 +163,11 @@ function buildExportProject() {
   const symIdx = (state.flags & VIZ_FLAG.SYM_MASK) >> VIZ_FLAG.SYM_SHIFT;
   return {
     schema: 'vizard/project@1',
-    title: `${SCENE_NAMES[state.sceneId]} — ${BUILTIN_PALETTES[state.paletteId].name}`,
+    title: `${ALL_SCENE_NAMES[state.sceneId]} — ${BUILTIN_PALETTES[state.paletteId].name}`,
     audio: { synthetic: { pattern: 'four-on-the-floor', bpm: state.bpm, durationSec: 8 }, masterGain: 1.1 },
     canvas: { preset: monitorMode === 'fm1' ? 'fm1-4x' : monitorMode === 'vert' ? 'vertical-hd' : '720p', fps: 60, seed: 1337 },
     patch: {
-      scene: SCENE_NAMES[state.sceneId],
+      scene: ALL_SCENE_NAMES[state.sceneId],
       palette: BUILTIN_PALETTES[state.paletteId].name,
       params: namedParams,
       flags: {
@@ -166,7 +188,7 @@ function updateJsonPreview() {
 function renderSceneButtons() {
   const grid = $('scene-grid');
   grid.innerHTML = '';
-  SCENE_NAMES.forEach((name, id) => {
+  ALL_SCENE_NAMES.forEach((name, id) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'scene-btn' + (id === state.sceneId ? ' active' : '');
@@ -187,7 +209,7 @@ function renderSceneButtons() {
 function renderParamGrid() {
   const grid = $('param-grid');
   grid.innerHTML = '';
-  const labels = SCENE_PARAM_LABELS[state.sceneId];
+  const labels = ALL_SCENE_PARAM_LABELS[state.sceneId];
   const discrete = DISCRETE_BY_SCENE[state.sceneId] || {};
   labels.forEach((label, idx) => {
     const cell = document.createElement('div');
@@ -283,7 +305,7 @@ const selPreset = $('sel-preset');
 ALL_PRESETS.forEach((p, idx) => {
   const o = document.createElement('option');
   o.value = String(idx);
-  o.textContent = `${p.name} (${SCENE_NAMES[p.sceneId]})`;
+  o.textContent = `${p.name} (${ALL_SCENE_NAMES[p.sceneId]})`;
   selPreset.appendChild(o);
 });
 selPreset.onchange = () => {
@@ -293,7 +315,7 @@ selPreset.onchange = () => {
   state.paletteId = p.paletteId;
   state.params = [...p.params];
   state.flags = p.flags;
-  $('active-scene-readout').textContent = SCENE_NAMES[state.sceneId];
+  $('active-scene-readout').textContent = ALL_SCENE_NAMES[state.sceneId];
   $('palette-name').textContent = BUILTIN_PALETTES[state.paletteId].name;
   $('glsl-module').hidden = state.sceneId !== 9;
   renderSceneButtons();
@@ -301,6 +323,55 @@ selPreset.onchange = () => {
   renderPaletteGrid();
   updateJsonPreview();
   showHud(`PRESET: ${p.name}`);
+};
+
+// Agent Felucca Synth Audio Deck + Try Agent Sprites Stage button
+let activeFeluccaId = null;
+const feluccaGrid = $('felucca-track-grid');
+FELUCCA_TRACKS.forEach((tr) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'track-btn';
+  b.dataset.trackId = tr.id;
+  b.innerHTML = `<strong>${tr.title}</strong><span>${tr.meta}</span>`;
+  b.onclick = () => {
+    if (activeFeluccaId === tr.id && !userAudio.paused) {
+      userAudio.pause();
+      activeFeluccaId = null;
+      audioActive = false;
+      b.classList.remove('active');
+      statusText.textContent = 'Paused';
+      return;
+    }
+    audio.stopSource();
+    groovePlaying = false;
+    $('btn-groove').textContent = 'Play FM Groove';
+    document.querySelectorAll('.track-btn').forEach((el) => el.classList.remove('active'));
+    b.classList.add('active');
+    activeFeluccaId = tr.id;
+    userAudio.loop = true;
+    userAudio.src = tr.src;
+    $('audio-player-wrap').hidden = false;
+    if (!userAudioWired) {
+      audio.ensureContext();
+      const src = audio.ctx.createMediaElementSource(userAudio);
+      audio.connectNode(src, true);
+      userAudioWired = true;
+    } else if (audio.ctx?.state === 'suspended') {
+      audio.ctx.resume();
+    }
+    userAudio.play().catch(() => {});
+    audioActive = true;
+    state.bpm = tr.bpm;
+    statusText.textContent = `agent-felucca: ${tr.title}`;
+    showHud(`FELUCCA: ${tr.title}`);
+  };
+  feluccaGrid.appendChild(b);
+});
+
+$('btn-try-sprites').onclick = () => {
+  selPreset.value = '0';
+  selPreset.dispatchEvent(new Event('change'));
 };
 
 // Monitor modes & flags
@@ -511,7 +582,28 @@ function tick() {
     state.beatPulse = amp && Math.sin(tSec * Math.PI * 2) > 0.94 ? 140 : 0;
   }
 
-  engine.render(state, tSec);
+  if (state.sceneId === 10) {
+    if (!(state.flags & VIZ_FLAG.FREEZE)) {
+      const pal = BUILTIN_PALETTES[state.paletteId % BUILTIN_PALETTES.length];
+      const palCss = (t, a = 1) => {
+        const s = pal.stops;
+        const pos = Math.max(0, Math.min(1, t)) * (s.length - 1);
+        const i0 = Math.min(s.length - 2, Math.floor(pos));
+        const f = pos - i0;
+        const r = (s[i0][0] + (s[i0 + 1][0] - s[i0][0]) * f) | 0;
+        const g = (s[i0][1] + (s[i0 + 1][1] - s[i0][1]) * f) | 0;
+        const b = (s[i0][2] + (s[i0 + 1][2] - s[i0][2]) * f) | 0;
+        return `rgba(${r},${g},${b},${a})`;
+      };
+      const gain = (state.masterGain ?? 128) / 128;
+      const bandsNorm = Array.from(state.bands, (b) => Math.min(1, (b / 255) * gain));
+      const beatNorm = (state.stingers & (1 << 14)) ? 1 : (state.beatPulse / 255);
+      spriteStage.render(engine.ctx, canvas.width, canvas.height, palCss, state, bandsNorm, beatNorm, state.params, tSec, pal);
+      engine.applyStingers(engine.ctx, canvas.width, canvas.height, pal, state.stingers);
+    }
+  } else {
+    engine.render(state, tSec);
+  }
   drawSpectrum(state.bands);
 
   const mins = String(Math.floor(tSec / 60)).padStart(2, '0');
