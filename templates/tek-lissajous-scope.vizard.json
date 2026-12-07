@@ -1,0 +1,28 @@
+{
+  "schema": "vizard/project@1",
+  "title": "Tektronix Phosphor Suite",
+  "audio": {
+    "synthetic": {
+      "pattern": "breakbeat",
+      "bpm": 128,
+      "beatsPerBar": 4,
+      "durationSec": 4
+    },
+    "masterGain": 1.15
+  },
+  "canvas": {
+    "preset": "fm1",
+    "fps": 30,
+    "seed": 2026
+  },
+  "patch": {
+    "preset": "Tektronix Lissajous"
+  },
+  "timeline": [
+    {
+      "bar": 2,
+      "beat": 1,
+      "preset": "DX7 Operator Wireframe"
+    }
+  ]
+}

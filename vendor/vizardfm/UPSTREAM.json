@@ -1,0 +1,63 @@
+{
+    "repository":  "https://github.com/grownseed/vizardfm",
+    "commit":  "60f1544f0ebeec2469179053bf8f77c658587386",
+    "license":  "MPL-2.0",
+    "files":  {
+                  "LICENSE":  {
+                                  "bytes":  16726,
+                                  "sha256":  "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85"
+                              },
+                  "bbs/src/protocol.js":  {
+                                              "bytes":  7771,
+                                              "sha256":  "db94c3cf64d4c0bd8bdc652a95451a8f758421b814998babc3d6c33ca5ca193f"
+                                          },
+                  "bbs/src/renderer.js":  {
+                                              "bytes":  24004,
+                                              "sha256":  "0510b871828f8fce6004338ecabc23e789524b88250ab26c0a5e29b8fe41d88a"
+                                          },
+                  "bbs/src/mediabunny.js":  {
+                                                "bytes":  16022,
+                                                "sha256":  "4957662144acea07ad155da502ef0e190825714652d6725153ca672cccfe6490"
+                                            },
+                  "bbs/src/io.js":  {
+                                        "bytes":  40805,
+                                        "sha256":  "7b490850b7dc8ae651dfe77da0e7c2d92e8e0e1866843716896dccae07016a1d"
+                                    },
+                  "bbs/src/scenes/atari.js":  {
+                                                  "bytes":  1359,
+                                                  "sha256":  "595f6997db34e6562027c0be8c90eb85a34f94afb2916f68c5e83daffc8e39dc"
+                                              },
+                  "bbs/src/scenes/dx7.js":  {
+                                                "bytes":  1636,
+                                                "sha256":  "0c528b911c23428c324a7d0647c0333f124a88b3a5985526757db72ec817bb51"
+                                            },
+                  "bbs/src/scenes/eyesy.js":  {
+                                                  "bytes":  2843,
+                                                  "sha256":  "d98d4af8ee25725066ddd8bbb632099a130247c78d14120d2c177d7c982e748f"
+                                              },
+                  "bbs/src/scenes/horizon.js":  {
+                                                    "bytes":  111532,
+                                                    "sha256":  "a5e4e2f8c4d0cf37dadc6f3554a67b8b0aedc6b94e82b4e68a4438c9f2f03c7b"
+                                                },
+                  "bbs/src/scenes/logo.js":  {
+                                                 "bytes":  20029,
+                                                 "sha256":  "5f8ea5fc6182064f199b099fac412173a49d556a9f93994ccd365e40db202c62"
+                                             },
+                  "bbs/src/scenes/lzx.js":  {
+                                                "bytes":  2728,
+                                                "sha256":  "58085e3fa882b223314be7c806e304647af0e18ea1198bd5f79a78e8a9ee15f6"
+                                            },
+                  "bbs/src/scenes/scope.js":  {
+                                                  "bytes":  1313,
+                                                  "sha256":  "949f13d7cfb7cc348f8688a248598a32f92ada25962ac011d0cf4eb984d5e395"
+                                              },
+                  "bbs/src/scenes/talking_head.js":  {
+                                                         "bytes":  52842,
+                                                         "sha256":  "2084512a7844639ccb3601d2cfd2e133b096ebed4a0032d3aab953149432b9cc"
+                                                     },
+                  "bbs/src/scenes/zenith.js":  {
+                                                   "bytes":  66807,
+                                                   "sha256":  "27303c8e4d985f470eb356b02dbfdcf1ab94f64e7947190492a9f8e6072383b3"
+                                               }
+              }
+}
