@@ -1,0 +1,36 @@
+{
+  "name": "agent-vizard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MPL-2.0",
+  "description": "MPL-2.0 audio-reactive visual synthesizer, 9-scene music-video/GIF renderer, GLSL shader stage, and LAN/hardware VJ preview for coding agents.",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "vizard": "scripts/vizard.mjs"
+  },
+  "scripts": {
+    "test": "vitest run --exclude tests/e2e/**",
+    "test:e2e": "vitest run tests/e2e",
+    "typecheck": "tsc --noEmit",
+    "site:build": "node site/build.mjs",
+    "site:preview": "node site/preview-local.mjs",
+    "setup": "node scripts/setup.js"
+  },
+  "dependencies": {
+    "commander": "15.0.0",
+    "ffmpeg-static": "5.3.0",
+    "playwright": "1.63.0",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.2",
+    "typescript": "7.0.2",
+    "vitest": "5.0.1"
+  },
+  "allowScripts": {
+    "ffmpeg-static@5.3.0": true
+  }
+}

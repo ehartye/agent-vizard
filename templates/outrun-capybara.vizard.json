@@ -1,0 +1,64 @@
+{
+  "schema": "vizard/project@1",
+  "title": "Outrun Capybara Highway",
+  "audio": {
+    "synthetic": {
+      "pattern": "four-on-the-floor",
+      "bpm": 120,
+      "beatsPerBar": 4,
+      "durationSec": 8
+    },
+    "masterGain": 1.1
+  },
+  "canvas": {
+    "preset": "fm1-4x",
+    "fps": 30,
+    "seed": 1337
+  },
+  "patch": {
+    "scene": "Horizon World",
+    "palette": "Miami Vice",
+    "params": {
+      "main": "Capybara",
+      "bg": "Bird Flocks",
+      "landscape": "City",
+      "sky": "Alien Ship",
+      "visualizer": "3D Tunnel",
+      "speed": 0.55,
+      "opacity": 0.85,
+      "zoom": 1.0
+    },
+    "flags": {
+      "trails": true,
+      "beatPunch": true,
+      "lfoDrift": false,
+      "symmetry": "off"
+    }
+  },
+  "timeline": [
+    {
+      "bar": 2,
+      "beat": 1,
+      "palette": "Synthwave Gold",
+      "params": {
+        "main": "Robot",
+        "visualizer": "Radial Halo"
+      }
+    },
+    {
+      "bar": 3,
+      "beat": 1,
+      "stingers": ["RGB"],
+      "stingerDurationBeats": 0.5
+    },
+    {
+      "bar": 4,
+      "beat": 1,
+      "palette": "Ultraviolet",
+      "params": {
+        "zoom": 1.35
+      },
+      "tweenBeats": 2
+    }
+  ]
+}

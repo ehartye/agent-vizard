@@ -1,0 +1,42 @@
+{
+  "schema": "vizard/project@1",
+  "title": "Neon Ring Shader",
+  "audio": {
+    "synthetic": {
+      "pattern": "four-on-the-floor",
+      "bpm": 124,
+      "beatsPerBar": 4,
+      "durationSec": 4
+    },
+    "masterGain": 1.1
+  },
+  "canvas": {
+    "preset": "fm1",
+    "fps": 30,
+    "seed": 42
+  },
+  "patch": {
+    "scene": "Custom GLSL Shader",
+    "palette": "Miami Vice",
+    "params": {
+      "u_knob1": 0.55,
+      "u_knob2": 0.4,
+      "u_knob3": 0.5,
+      "u_knob4": 0.65
+    },
+    "flags": {
+      "beatPunch": true
+    }
+  },
+  "timeline": [
+    {
+      "bar": 2,
+      "beat": 1,
+      "params": {
+        "u_knob1": 0.85,
+        "u_knob2": 0.75
+      },
+      "tweenBeats": 2
+    }
+  ]
+}

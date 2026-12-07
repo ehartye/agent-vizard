@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>agent-vizard — Audio-Reactive Visual Synthesizer &amp; Broadcast Bench</title>
+  <meta name="description" content="MPL-2.0 audio-reactive visual synthesizer with 9 dual-target VizardFM engines, custom GLSL shaders, 28 retro-phosphor palettes, 15 VJ stingers, and 60fps MP4 export.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="rack-header">
+    <div class="brand">
+      <span class="tally-dot" id="master-tally" aria-hidden="true"></span>
+      <div>
+        <div class="brand-title">AGENT-VIZARD <span class="badge">MPL-2.0</span></div>
+        <div class="brand-sub">Audio-Reactive Visual Synthesizer · 9 VizardFM Engines + GLSL + MP4</div>
+      </div>
+    </div>
+    <nav class="header-actions" aria-label="Primary actions">
+      <button type="button" id="btn-groove" class="btn btn-primary">Play FM Groove</button>
+      <label class="btn" for="file-audio">Load WAV / MP3<input id="file-audio" type="file" accept="audio/*" hidden></label>
+      <button type="button" id="btn-mic" class="btn">Mic / USB In</button>
+      <button type="button" id="btn-midi" class="btn">WebMIDI FM-1</button>
+      <button type="button" id="btn-rec" class="btn btn-rec">Record MP4</button>
+      <a class="btn" href="https://github.com/ehartye/agent-vizard" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main class="bench-grid">
+    <!-- Left / Primary: Dual-Monitor Broadcast Bay -->
+    <section class="module monitor-bay" aria-label="Visual monitor stage">
+      <div class="module-head">
+        <div class="module-title">MONITOR BAY // <span id="active-scene-readout">Horizon World</span></div>
+        <div class="mode-pills" role="group" aria-label="Monitor aspect mode">
+          <button type="button" id="mode-fm1" class="pill active">240×240 FM-1</button>
+          <button type="button" id="mode-hd" class="pill">16:9 HD</button>
+          <button type="button" id="mode-vert" class="pill">9:16 Vertical</button>
+          <button type="button" id="mode-scanlines" class="pill">CRT Lens</button>
+          <button type="button" id="mode-theater" class="pill" title="Press G for graphics-only mode">Theater (G)</button>
+        </div>
+      </div>
+
+      <div class="crt-stage-shell">
+        <div id="crt-bezel" class="crt-bezel fm1">
+          <canvas id="viz-canvas" width="240" height="240" aria-label="Live audio-reactive visual canvas"></canvas>
+          <div id="crt-overlay" class="crt-overlay" aria-hidden="true"></div>
+          <div id="hud-toast" class="hud-toast" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="telemetry-strip">
+        <div class="meter-block">
+          <div class="mono-label">16-BAND SPECTRUM (28 Hz – 13.5 kHz)</div>
+          <canvas id="spectrum-canvas" width="320" height="44"></canvas>
+        </div>
+        <div class="meter-block">
+          <div class="mono-label">SIGNAL WAVEFORM · <span id="readout-db">-96.0 dBFS</span></div>
+          <canvas id="wave-canvas" width="220" height="44"></canvas>
+        </div>
+        <div class="readout-block">
+          <div><span class="mono-label">TIME</span> <span id="readout-time" class="mono-val">00:00:00</span></div>
+          <div><span class="mono-label">BPM</span> <span id="readout-bpm" class="mono-val">120</span></div>
+          <div><span class="mono-label">BEAT</span> <span id="readout-beat" class="mono-val">0</span></div>
+          <div><span class="mono-label">STATUS</span> <span id="status-text" class="mono-val cyan">Idle</span></div>
+        </div>
+      </div>
+
+      <div id="audio-player-wrap" class="audio-player-wrap" hidden>
+        <audio id="user-audio" controls crossorigin="anonymous"></audio>
+      </div>
+
+      <div class="stinger-deck">
+        <div class="mono-label">15 MOMENTARY VJ STINGERS (HOLD PAD OR KEYS Q–I / A–J)</div>
+        <div id="stinger-grid" class="stinger-grid"></div>
+      </div>
+    </section>
+
+    <!-- Right: Tactile Control Rack -->
+    <aside class="control-rack" aria-label="Visual synthesizer controls">
+      <section class="module">
+        <div class="module-head">
+          <div class="module-title">ENGINE &amp; PRESETS</div>
+          <button type="button" id="btn-rand" class="pill">Randomize</button>
+        </div>
+        <div id="scene-grid" class="scene-grid"></div>
+        <div class="preset-row">
+          <label class="field-label" for="sel-preset">Factory &amp; Curated Presets</label>
+          <select id="sel-preset" class="select-input"></select>
+        </div>
+        <div class="flag-row">
+          <button type="button" id="flag-trails" class="pill active">FX Trails</button>
+          <button type="button" id="flag-beat" class="pill active">Beat Punch</button>
+          <button type="button" id="flag-lfo" class="pill">LFO Drift</button>
+          <button type="button" id="flag-sym" class="pill">Sym: Off</button>
+          <button type="button" id="flag-freeze" class="pill">Freeze</button>
+        </div>
+      </section>
+
+      <section class="module">
+        <div class="module-head">
+          <div class="module-title">PARAMETERS &amp; LAYERS</div>
+          <span class="mono-label" id="param-hint">K1–K8</span>
+        </div>
+        <div id="param-grid" class="param-grid"></div>
+      </section>
+
+      <section class="module">
+        <div class="module-head">
+          <div class="module-title">PALETTES (28)</div>
+          <span id="palette-name" class="mono-label cyan">Miami Vice</span>
+        </div>
+        <div id="palette-grid" class="palette-grid"></div>
+      </section>
+
+      <section class="module" id="glsl-module" hidden>
+        <div class="module-head">
+          <div class="module-title">CUSTOM GLSL SHADER</div>
+          <button type="button" id="btn-compile-glsl" class="pill active">Compile</button>
+        </div>
+        <textarea id="glsl-editor" class="code-box" rows="9" spellcheck="false" aria-label="GLSL fragment shader source"></textarea>
+        <div id="glsl-status" class="mono-label cyan">Compiled OK</div>
+      </section>
+
+      <section class="module">
+        <div class="module-head">
+          <div class="module-title">EXPORT .VIZARD.JSON</div>
+          <div class="mode-pills">
+            <button type="button" id="btn-copy-json" class="pill">Copy</button>
+            <button type="button" id="btn-dl-json" class="pill active">Download</button>
+          </div>
+        </div>
+        <pre id="json-preview" class="code-box readonly"></pre>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="rack-footer">
+    <span><strong>agent-vizard</strong> · MPL-2.0 · Powered by <a href="https://github.com/grownseed/vizardfm" target="_blank" rel="noopener">VizardFM</a></span>
+    <span>Pair with <a href="https://ehartye.github.io/agent-felucca/" target="_blank" rel="noopener">agent-felucca</a> (MIT 9-engine synth)</span>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
