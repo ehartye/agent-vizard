@@ -169,4 +169,79 @@ describe('E2E headless video, GLSL, contact sheet, and GitHub Pages showcase', (
       await new Promise<void>((r) => server.close(() => r()));
     }
   }, 45000);
+
+  it('runs VizardSource from the built site: analysis, scenes, GLSL, pulses and stingers', async () => {
+    execFileSync(process.execPath, [join(ROOT, 'site', 'build.mjs')], { cwd: ROOT, stdio: 'pipe' });
+    const distDir = join(ROOT, 'site', 'dist');
+    const server = createServer((req, res) => {
+      const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+      if (url.pathname === '/source-test.html') {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(`<!doctype html><body><script type="module">
+          import { VizardSource, DEFAULT_CUSTOM_GLSL } from '/embed/vizard-source.js';
+          const ac = new AudioContext({ sampleRate: 48000 });
+          await ac.resume();
+          const osc = ac.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.value = 110;
+          osc.start();
+          const viz = new VizardSource({ width: 160, height: 90, scene: 'EYESY Orbit', palette: 'Bioluminescent' }).listen(osc);
+          const frames = [];
+          for (let i = 0; i < 40; i++) {
+            if (i === 10) viz.pulse(1);
+            if (i === 12) viz.stinger('RGB', 0.5);
+            await new Promise((r) => requestAnimationFrame(r));
+            frames.push(viz.render(i / 30));
+          }
+          const px = viz.canvas.getContext('2d').getImageData(0, 0, 160, 90).data;
+          let lit = 0;
+          for (let i = 0; i < px.length; i += 4) if (px[i] + px[i + 1] + px[i + 2] > 60) lit++;
+          viz.setScene('Custom GLSL Shader');
+          const glsl = viz.setGlsl(DEFAULT_CUSTOM_GLSL);
+          viz.render(2);
+          window.__result = {
+            maxBand: Math.max(...frames.map((f) => Math.max(...f.bands))),
+            pulse: frames[10].beatPulse,
+            lit,
+            glsl,
+            color: viz.paletteColor(0.9),
+            badScene: (() => { try { viz.setScene('Nope'); return 'no error'; } catch (e) { return String(e.message); } })(),
+          };
+        </script></body>`);
+        return;
+      }
+      const full = resolve(distDir, url.pathname.slice(1));
+      if (!full.startsWith(distDir) || !existsSync(full) || !statSync(full).isFile()) {
+        res.writeHead(404);
+        res.end('Not found');
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': extname(full) === '.js' ? 'application/javascript; charset=utf-8' : 'application/octet-stream' });
+      createReadStream(full).pipe(res);
+    });
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    const port = (server.address() as { port: number }).port;
+    const browser = await chromium.launch({ headless: true, args: [...CHROMIUM_LAUNCH_ARGS, '--autoplay-policy=no-user-gesture-required'] });
+    try {
+      const page = await browser.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(`http://127.0.0.1:${port}/source-test.html`);
+      await page.waitForFunction(() => (window as unknown as { __result?: unknown }).__result, null, { timeout: 20000 });
+      const r = (await page.evaluate(() => (window as unknown as { __result: unknown }).__result)) as {
+        maxBand: number; pulse: number; lit: number; glsl: { ok: boolean }; color: number[]; badScene: string;
+      };
+      expect(errors).toEqual([]);
+      expect(r.maxBand).toBeGreaterThan(0);
+      expect(r.pulse).toBe(255);
+      expect(r.lit).toBeGreaterThan(20);
+      expect(r.glsl.ok).toBe(true);
+      expect(r.color).toHaveLength(3);
+      expect(r.badScene).toMatch(/Unknown vizard scene "Nope"/);
+    } finally {
+      await browser.close();
+      await new Promise<void>((r) => server.close(() => r()));
+    }
+  }, 60000);
 });
+
