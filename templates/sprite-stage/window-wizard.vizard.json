@@ -1,0 +1,29 @@
+{
+  "schema": "vizard/project@1",
+  "title": "Window Wizard",
+  "audio": {
+    "synthetic": { "pattern": "four-on-the-floor", "bpm": 120, "beatsPerBar": 4, "durationSec": 8 }
+  },
+  "canvas": { "width": 480, "height": 270, "outputWidth": 960, "outputHeight": 540, "upscaleFilter": "neighbor", "fps": 30, "seed": 2026 },
+  "patch": { "preset": "Tektronix Lissajous" },
+  "stage": {
+    "background": "#222034",
+    "viz": { "x": 90, "y": 30, "width": 120, "height": 165, "pixelSize": 2 }
+  },
+  "sprites": [
+    { "id": "room", "manifest": "art/build/sprite-manifest.json", "tag": "room", "scale": 5, "layer": "above" },
+    {
+      "id": "wizard",
+      "manifest": "art/build/sprite-manifest.json",
+      "tag": "idle",
+      "scale": 5,
+      "layer": "above",
+      "playback": "beat",
+      "reactions": [{ "on": "beat", "threshold": 200, "tag": "cast", "holdBeats": 1 }],
+      "light": { "mode": "audio-lamp", "glow": 0.5 }
+    }
+  ],
+  "timeline": [
+    { "bar": 3, "preset": "Critter Orbits" }
+  ]
+}

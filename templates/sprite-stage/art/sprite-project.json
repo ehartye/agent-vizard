@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "generator": "generate.mjs",
+  "output": "build",
+  "normal": true,
+  "expectedTags": ["room", "idle", "cast"],
+  "scale": 4
+}

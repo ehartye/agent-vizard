@@ -224,6 +224,18 @@ export function createCli(): Command {
         scenesUsed: plan.scenesUsed,
         palettesUsed: plan.palettesUsed,
         telemetrySha256: plan.telemetrySha256,
+        ...(plan.stage ? { stage: plan.stage } : {}),
+        ...(plan.sprites
+          ? {
+              sprites: plan.sprites.map((l) => ({
+                id: l.id,
+                atlasFrames: l.frames.length,
+                scale: l.scale,
+                layer: l.layer,
+                lit: l.light !== null,
+              })),
+            }
+          : {}),
       };
       if (opts.json) printJson(out);
       else console.log(`Valid: ${plan.title} (${plan.frames.length} frames @ ${plan.fps}fps, ${plan.scenesUsed.join(', ')})`);
@@ -318,8 +330,10 @@ export function createCli(): Command {
       const { project } = loadProjectFile(projectFile);
       const slotId = Number(opts.slot);
       const res = writePresetSysex(project, resolve(opts.out), { slotId, name: opts.name });
-      if (opts.json) printJson(res);
-      else console.log(`Wrote ${res.outputPath} (slot ${res.slotId}, ${res.sceneName} / ${res.paletteName}, CRC16=0x${res.crc16Hex})`);
+      const warnings = stageWarnings(project, 'Hardware presets carry the base patch only');
+      if (opts.json) printJson({ ...res, warnings });
+      else warnings.forEach((w) => console.warn(`Warning: ${w}`));
+      if (!opts.json) console.log(`Wrote ${res.outputPath} (slot ${res.slotId}, ${res.sceneName} / ${res.paletteName}, CRC16=0x${res.crc16Hex})`);
     });
 
   program
@@ -343,6 +357,11 @@ export function createCli(): Command {
         host: opts.host,
         port: Number(opts.port),
       });
+      if (project) {
+        stageWarnings(project, 'The live preview plays the base patch only; use `vizard render` to see them').forEach((w) =>
+          console.warn(`Warning: ${w}`),
+        );
+      }
       console.log(`agent-vizard preview running:`);
       console.log(`  Local: ${handle.localUrl}`);
       if (handle.lanUrl) console.log(`  LAN:   ${handle.lanUrl}`);
@@ -357,6 +376,13 @@ export function createCli(): Command {
     });
 
   return program;
+}
+
+function stageWarnings(project: VizardProject, reason: string): string[] {
+  const parts: string[] = [];
+  if (project.sprites?.length) parts.push(`${project.sprites.length} sprite layer(s)`);
+  if (project.stage) parts.push('the stage layout');
+  return parts.length ? [`${parts.join(' and ')} ignored. ${reason}.`] : [];
 }
 
 export async function runCli(argv: string[] = process.argv): Promise<void> {

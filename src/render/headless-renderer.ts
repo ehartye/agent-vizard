@@ -16,6 +16,7 @@ import { resolveFfmpegBinary } from './ffmpeg.ts';
 
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const VENDOR_BBS_ROOT = join(PACKAGE_ROOT, 'vendor', 'vizardfm', 'bbs', 'src');
+const BROWSER_ROOT = join(PACKAGE_ROOT, 'src', 'browser');
 
 export type OutputVideoFormat = 'mp4' | 'gif' | 'webm';
 
@@ -160,7 +161,8 @@ function buildHarnessHtml(plan: CompiledRenderPlan): string {
 <body style="margin:0;background:#000;overflow:hidden;">
 <canvas id="viz-canvas" width="${plan.renderWidth}" height="${plan.renderHeight}"></canvas>
 <script type="module">
-import { VizEngine } from '/vendor/renderer.js';
+import { VizEngine, BUILTIN_PALETTES, samplePaletteRGB } from '/vendor/renderer.js';
+import { lightSpriteFrame, SPRITE_LIGHT_MODES } from '/browser/sprite-light.js';
 
 const SCENE_NAMES = ${sceneNamesJson};
 const PALETTE_NAMES = ${paletteNamesJson};
@@ -179,18 +181,124 @@ function installDeterministicClockAndRng(seed) {
 }
 
 window.__vizardRenderAll = async function(config) {
-  const { frames, fps, seed, width, height, customGlsl, title, contactIndices, stillIndices } = config;
+  const { frames, fps, seed, width, height, customGlsl, title, contactIndices, stillIndices, stage, sprites } = config;
   const setNowMs = installDeterministicClockAndRng(seed);
   const canvas = document.getElementById('viz-canvas');
   canvas.width = width;
   canvas.height = height;
 
-  const engine = new VizEngine(canvas);
+  // With a stage, VizEngine paints into an offscreen canvas that is composited with sprite layers.
+  const vizW = stage ? Math.max(2, Math.ceil(stage.viz.width / stage.viz.pixelSize)) : width;
+  const vizH = stage ? Math.max(2, Math.ceil(stage.viz.height / stage.viz.pixelSize)) : height;
+  const vizCanvas = stage ? document.createElement('canvas') : canvas;
+  vizCanvas.width = vizW;
+  vizCanvas.height = vizH;
+  const engine = new VizEngine(vizCanvas);
   engine.dprCap = 1;
-  canvas.width = width;
-  canvas.height = height;
-  engine.glCanvas.width = width;
-  engine.glCanvas.height = height;
+  vizCanvas.width = vizW;
+  vizCanvas.height = vizH;
+  engine.glCanvas.width = vizW;
+  engine.glCanvas.height = vizH;
+  const outCtx = stage ? canvas.getContext('2d', { willReadFrequently: true }) : engine.ctx;
+
+  async function loadImage(url) {
+    const img = new Image();
+    img.src = url;
+    try {
+      await img.decode();
+    } catch {
+      throw new Error('Sprite image failed to load or decode: ' + url);
+    }
+    return img;
+  }
+  function pixelsOf(img) {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    return g.getImageData(0, 0, c.width, c.height);
+  }
+  const layers = [];
+  for (let i = 0; i < (sprites || []).length; i++) {
+    const def = sprites[i];
+    const sheet = await loadImage('/sprite-assets/' + i + '/sheet');
+    if (sheet.naturalWidth !== def.sheetSize.width || sheet.naturalHeight !== def.sheetSize.height) {
+      throw new Error('Sprite "' + def.id + '" sheet decoded at an unexpected size');
+    }
+    let colour = null;
+    let normal = null;
+    if (def.light) {
+      colour = pixelsOf(sheet);
+      normal = pixelsOf(await loadImage('/sprite-assets/' + i + '/normal'));
+    }
+    layers.push({ def, sheet, colour, normal, scratch: document.createElement('canvas') });
+  }
+  const hexRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+
+  function drawLayer(L, st, f, timeSec) {
+    const [fi, x, y, visible, opacity] = st;
+    if (!visible || opacity === 0) return;
+    const def = L.def;
+    const fr = def.frames[fi];
+    const s = def.scale;
+    const ox = def.flipX ? fr.srcW - fr.ox - fr.sw : fr.ox;
+    const dx = x + ox * s;
+    const dy = y + fr.oy * s;
+    const dw = fr.sw * s;
+    const dh = fr.sh * s;
+    let src = L.sheet;
+    let rx = fr.sx;
+    let ry = fr.sy;
+    if (def.light) {
+      const beat = f.beatPulse / 255;
+      const rms = f.rms / 255;
+      const ang = timeSec * (1.8 + rms * 2.2);
+      const pos = [Math.cos(ang) * 1.15, Math.sin(ang) * 0.85 - 0.35, 0.65 + beat * 0.35];
+      const rgb = def.light.color
+        ? hexRgb(def.light.color)
+        : def.light.mode === 'warm-lantern'
+          ? [255, 196, 118]
+          : samplePaletteRGB(BUILTIN_PALETTES[f.paletteId % BUILTIN_PALETTES.length], 0.85);
+      const mode = SPRITE_LIGHT_MODES.indexOf(def.light.mode);
+      src = lightSpriteFrame(L.scratch, L.colour, L.normal, { x: fr.sx, y: fr.sy, w: fr.sw, h: fr.sh }, mode, def.light.glow + beat * 0.4, pos, rgb);
+      rx = 0;
+      ry = 0;
+    }
+    outCtx.save();
+    outCtx.imageSmoothingEnabled = false;
+    outCtx.globalAlpha = opacity / 255;
+    outCtx.globalCompositeOperation = def.blend;
+    if (def.flipX) {
+      outCtx.translate(dx + dw, dy);
+      outCtx.scale(-1, 1);
+      outCtx.drawImage(src, rx, ry, fr.sw, fr.sh, 0, 0, dw, dh);
+    } else {
+      outCtx.drawImage(src, rx, ry, fr.sw, fr.sh, dx, dy, dw, dh);
+    }
+    outCtx.restore();
+  }
+
+  function composite(f, timeSec) {
+    outCtx.save();
+    outCtx.globalCompositeOperation = 'source-over';
+    outCtx.globalAlpha = 1;
+    outCtx.fillStyle = stage.background;
+    outCtx.fillRect(0, 0, width, height);
+    outCtx.restore();
+    for (let i = 0; i < layers.length; i++) {
+      if (layers[i].def.layer === 'below') drawLayer(layers[i], f.sprites[i], f, timeSec);
+    }
+    outCtx.save();
+    outCtx.imageSmoothingEnabled = false;
+    outCtx.globalAlpha = stage.viz.opacity;
+    outCtx.globalCompositeOperation = stage.viz.blend;
+    outCtx.drawImage(vizCanvas, 0, 0, vizW, vizH, stage.viz.x, stage.viz.y, stage.viz.width, stage.viz.height);
+    outCtx.restore();
+    for (let i = 0; i < layers.length; i++) {
+      if (layers[i].def.layer === 'above') drawLayer(layers[i], f.sprites[i], f, timeSec);
+    }
+  }
 
   const usesGlsl = frames.some((f) => f.sceneId === 9);
   if (usesGlsl) {
@@ -260,8 +368,9 @@ window.__vizardRenderAll = async function(config) {
       bpm: f.bpm,
     };
     engine.render(state, i / fps);
+    if (stage) composite(f, i / fps);
 
-    const imgData = engine.ctx.getImageData(0, 0, width, height).data;
+    const imgData = outCtx.getImageData(0, 0, width, height).data;
     batchBuf.set(imgData, batchCount * frameBytes);
     batchCount++;
     if (batchCount >= batchFrames) {
@@ -404,6 +513,25 @@ export async function renderPlanToVideo(
         res.end(body);
         return;
       }
+      if (req.method === 'GET' && url.pathname === '/browser/sprite-light.js') {
+        res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+        res.end(readFileSync(join(BROWSER_ROOT, 'sprite-light.js'), 'utf8'));
+        return;
+      }
+      const spriteMatch = /^\/sprite-assets\/(\d+)\/(sheet|normal)$/.exec(url.pathname);
+      if (req.method === 'GET' && spriteMatch) {
+        // Only files the compiled plan declared are served; the URL never carries a path.
+        const layer = plan.sprites?.[Number(spriteMatch[1])];
+        const file = layer ? (spriteMatch[2] === 'sheet' ? layer.sheetPath : layer.normalPath) : null;
+        if (!file) {
+          res.writeHead(404);
+          res.end('Not found');
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'image/png' });
+        res.end(readFileSync(file));
+        return;
+      }
       if (req.method === 'POST' && url.pathname === '/frames-chunk') {
         const body = await readBodyBuffer(req);
         if (!ffmpegProc?.stdin || ffmpegProc.stdin.destroyed) {
@@ -492,6 +620,17 @@ export async function renderPlanToVideo(
         title: plan.title,
         contactIndices,
         stillIndices,
+        stage: plan.stage ?? null,
+        sprites: (plan.sprites ?? []).map((l) => ({
+          id: l.id,
+          sheetSize: l.sheetSize,
+          frames: l.frames,
+          scale: l.scale,
+          layer: l.layer,
+          blend: l.blend,
+          flipX: l.flipX,
+          light: l.light,
+        })),
       },
     );
 

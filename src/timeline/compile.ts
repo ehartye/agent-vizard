@@ -19,7 +19,15 @@ import { analyzeMonoAudio, type AudioAnalysisSummary } from '../audio/analyzer.t
 import { generateSyntheticStereoAudio } from '../audio/synthetic.ts';
 import { readWavFile } from '../audio/wav.ts';
 import { VizardError } from '../errors.ts';
-import { CANVAS_PRESETS, type CanvasPresetName, type VizardFlags, type VizardProject } from '../schema/project.ts';
+import {
+  CANVAS_PRESETS,
+  type CanvasPresetName,
+  type VizardFlags,
+  type VizardProject,
+  type VizardSpriteCue,
+} from '../schema/project.ts';
+import { loadSpriteAsset, type LoadedSpriteAsset, type SpriteAtlasFrame } from '../sprites/assets.ts';
+import { scheduleSprites, type SpriteFrameState } from '../sprites/schedule.ts';
 
 export interface CompiledVizFrame {
   frameIndex: number;
@@ -35,6 +43,29 @@ export interface CompiledVizFrame {
   stingers: number;
   masterGain: number;
   bpm: number;
+  /** Per sprite layer, in plan.sprites order: [atlasFrame, x, y, visible, opacity 0..255]. */
+  sprites?: SpriteFrameState[];
+}
+
+export type StageBlend = 'source-over' | 'screen' | 'lighter' | 'multiply' | 'overlay' | 'soft-light';
+
+export interface CompiledStage {
+  background: string;
+  viz: { x: number; y: number; width: number; height: number; pixelSize: number; opacity: number; blend: StageBlend };
+}
+
+export interface CompiledSpriteLayer {
+  id: string;
+  sheetPath: string;
+  normalPath: string | null;
+  sheetSize: { width: number; height: number };
+  frames: SpriteAtlasFrame[];
+  scale: number;
+  layer: 'below' | 'above';
+  blend: StageBlend;
+  flipX: boolean;
+  light: { mode: 'audio-lamp' | 'beat-rim' | 'warm-lantern'; glow: number; color: string | null } | null;
+  sha256: string;
 }
 
 export interface CompiledRenderPlan {
@@ -56,6 +87,9 @@ export interface CompiledRenderPlan {
   summary: AudioAnalysisSummary;
   scenesUsed: string[];
   palettesUsed: string[];
+  /** Present when the project declares a stage or sprite layers. */
+  stage?: CompiledStage;
+  sprites?: CompiledSpriteLayer[];
 }
 
 export interface CompileOptions {
@@ -238,6 +272,7 @@ export function compileProjectTimeline(
     flags?: VizardFlags;
     stingerMask: number;
     stingerEndSec: number;
+    sprites?: Record<string, VizardSpriteCue>;
   }
 
   const cues: ResolvedCue[] = (project.timeline ?? [])
@@ -270,9 +305,65 @@ export function compileProjectTimeline(
         flags: cue.flags,
         stingerMask,
         stingerEndSec: atSec + stingerDur,
+        sprites: cue.sprites,
       };
     })
     .sort((a, b) => a.atSec - b.atSec);
+
+  // 4b. Resolve the stage and sprite layers (agent-sprites build outputs)
+  const spriteDefs = project.sprites ?? [];
+  const hasStage = project.stage !== undefined || spriteDefs.length > 0;
+  let stage: CompiledStage | undefined;
+  let spriteLayers: CompiledSpriteLayer[] | undefined;
+  let spriteRows: SpriteFrameState[][] | undefined;
+  if (hasStage) {
+    const v = project.stage?.viz ?? {};
+    const vx = v.x ?? 0;
+    const vy = v.y ?? 0;
+    const vw = v.width ?? renderWidth - vx;
+    const vh = v.height ?? renderHeight - vy;
+    if (vx + vw > renderWidth || vy + vh > renderHeight || vw < 2 || vh < 2) {
+      throw new VizardError(
+        'E_SCHEMA',
+        `stage.viz rectangle (${vx},${vy} ${vw}x${vh}) must lie inside the ${renderWidth}x${renderHeight} render canvas`,
+      );
+    }
+    stage = {
+      background: project.stage?.background ?? '#000000',
+      viz: { x: vx, y: vy, width: vw, height: vh, pixelSize: v.pixelSize ?? 1, opacity: v.opacity ?? 1, blend: v.blend ?? 'source-over' },
+    };
+    const assets: LoadedSpriteAsset[] = spriteDefs.map((sp) => loadSpriteAsset(sp, baseDir));
+    spriteLayers = spriteDefs.map((sp, i) => ({
+      id: sp.id,
+      sheetPath: assets[i].sheetPath,
+      normalPath: assets[i].normalPath,
+      sheetSize: assets[i].sheetSize,
+      frames: assets[i].frames,
+      scale: sp.scale ?? 1,
+      layer: sp.layer ?? 'above',
+      blend: sp.blend ?? 'source-over',
+      flipX: sp.flipX ?? false,
+      light: sp.light
+        ? { mode: sp.light.mode ?? 'audio-lamp', glow: sp.light.glow ?? 0.5, color: sp.light.color ?? null }
+        : null,
+      sha256: assets[i].sha256,
+    }));
+    for (const layer of spriteLayers) {
+      if (layer.light && !layer.normalPath) {
+        throw new VizardError(
+          'E_SPRITE',
+          `Sprite "${layer.id}": "light" needs a normal map; build the sprite with "normal": true or remove "light"`,
+        );
+      }
+    }
+    spriteRows = scheduleSprites(
+      spriteDefs,
+      assets,
+      audioFrames,
+      cues.filter((c) => c.sprites).map((c) => ({ atSec: c.atSec, tweenSec: c.tweenSec, sprites: c.sprites! })),
+      { bpm, beatsPerBar },
+    );
+  }
 
   // 5. Step frames deterministically
   let curSceneId = baseSceneId;
@@ -295,6 +386,15 @@ export function compileProjectTimeline(
   const palettesUsedSet = new Set<string>();
   const compiledFrames: CompiledVizFrame[] = new Array(audioFrames.length);
   const hash = createHash('sha256');
+  if (stage && spriteLayers) {
+    // Sprite projects fold their stage layout and asset bytes into the digest; plain projects keep their old digest.
+    hash.update(
+      JSON.stringify({
+        stage,
+        sprites: spriteLayers.map((l) => [l.id, l.sha256, l.scale, l.layer, l.blend, l.flipX, l.light]),
+      }),
+    );
+  }
 
   for (let i = 0; i < audioFrames.length; i++) {
     const af = audioFrames[i];
@@ -378,6 +478,7 @@ export function compileProjectTimeline(
       stingers,
       masterGain: masterGainByte,
       bpm: Math.round(bpm),
+      ...(spriteRows ? { sprites: spriteRows[i] } : {}),
     };
     compiledFrames[i] = frame;
 
@@ -393,6 +494,12 @@ export function compileProjectTimeline(
     digestRow[29] = stingers & 0xff;
     digestRow[30] = (stingers >> 8) & 0xff;
     hash.update(digestRow);
+    if (spriteRows) {
+      const row = spriteRows[i];
+      const spriteDigest = new Int32Array(row.length * 5);
+      row.forEach((st, k) => spriteDigest.set(st, k * 5));
+      hash.update(new Uint8Array(spriteDigest.buffer));
+    }
   }
 
   return {
@@ -414,5 +521,7 @@ export function compileProjectTimeline(
     summary,
     scenesUsed: [...scenesUsedSet],
     palettesUsed: [...palettesUsedSet],
+    ...(stage ? { stage } : {}),
+    ...(spriteLayers ? { sprites: spriteLayers } : {}),
   };
 }

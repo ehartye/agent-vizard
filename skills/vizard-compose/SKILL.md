@@ -17,10 +17,11 @@ Resolve `<plugin-root>` as two directories above `vizard-compose/`. Write `vizar
    ```sh
    vizard analyze track.wav --json
    ```
-   If an adjacent `track.wav.meta.json` from `agent-felucca` exists, `vizard` reads its exact `bpm` automatically (or pass `--felucca-meta`).
+   Set `audio.bpm` from the pattern when the track comes from `agent-felucca` (its `felucca/pattern@1` file states the `bpm`). A `track.wav.meta.json` sidecar with a `bpm` is read automatically when one exists, or name it with `audio.feluccaMeta`.
 2. **Choose scenes, layers, and palettes deliberately:** Run `vizard scenes`, `vizard palettes`, `vizard presets`, or read [references/scenes-and-palettes.md](references/scenes-and-palettes.md).
    - Pick a visual arc that fits the track's sections (e.g., open on *Tek P31 Scope* or *Horizon World*, crossfade palettes on bar 5, switch world layers on the chorus, and use momentary VJ stingers like `RGB` or `Glitch` sparingly on downbeats or fills — avoid strobing every beat).
    - Use `canvas.preset`: `"fm1"` (`240x240`), `"fm1-4x"` (`240x240` pixel-crisp upscaled 4x to `960x960`), `"720p"`, `"1080p"`, `"square-hd"`, or `"vertical-hd"`.
+   - To put **agent-sprites** pixel art in the video, add `sprites` (built `sprite-manifest.json` files) and a `stage` that places the scene in a window, screen or other opening. Read [references/sprite-stage.md](references/sprite-stage.md) first; `templates/sprite-stage/` is a complete example.
 3. **Scaffold or write `<project>.vizard.json` and validate:**
    ```sh
    vizard init video.vizard.json --preset "Outrun Cruise" --wav track.wav --canvas fm1-4x
@@ -32,5 +33,5 @@ Resolve `<plugin-root>` as two directories above `vizard-compose/`. Write `vizar
    ```
    Open `out.sheet.png` with the Read tool to verify framing, contrast, palette progression, and scene transitions before delivering.
 5. **Optional LAN preview or hardware SysEx export:**
-   - Live interactive review & WebMIDI FM-1 sync: `vizard preview video.vizard.json`
+   - Live interactive review & WebMIDI FM-1 sync: `vizard preview video.vizard.json` (base patch only: sprites and the stage need `vizard render`)
    - Hardware VizardFM preset slot (`0..23`): `vizard sysex video.vizard.json -o preset.syx --slot 0`

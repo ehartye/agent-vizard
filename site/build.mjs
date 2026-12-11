@@ -15,6 +15,8 @@ mkdirSync(DIST_DIR, { recursive: true });
 for (const file of ['index.html', 'styles.css', 'app.js', 'sprite-stage.js']) {
   cpSync(join(SITE_DIR, file), join(DIST_DIR, file));
 }
+// Shared normal-map lighting, also used by the headless renderer's sprite layers.
+cpSync(join(ROOT, 'src', 'browser', 'sprite-light.js'), join(DIST_DIR, 'sprite-light.js'));
 
 if (existsSync(join(SITE_DIR, 'embed'))) {
   cpSync(join(SITE_DIR, 'embed'), join(DIST_DIR, 'embed'), { recursive: true });

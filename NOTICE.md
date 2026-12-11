@@ -2,6 +2,10 @@
 
 `agent-vizard` is licensed under the Mozilla Public License 2.0 (`MPL-2.0`).
 
+## Sample sprite art (`templates/sprite-stage/art/`)
+
+Original art for this repository, drawn with [agent-sprites](https://github.com/ehartye/agent-sprites) from `generate.mjs` and released under `MPL-2.0` with the rest of `agent-vizard`.
+
 ## VizardFM (`vendor/vizardfm/`)
 
 - **Upstream Repository:** https://github.com/grownseed/vizardfm
