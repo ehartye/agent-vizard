@@ -26,6 +26,7 @@ writeFileSync(
   readFileSync(join(ROOT, 'src', 'browser', 'vizard-source.js'), 'utf8').replaceAll("'../../vendor/", "'../vendor/"),
   'utf8',
 );
+cpSync(join(ROOT, 'src', 'browser', 'name-tables.js'), join(DIST_DIR, 'embed', 'name-tables.js'));
 
 if (existsSync(join(SITE_DIR, 'embed'))) {
   cpSync(join(SITE_DIR, 'embed'), join(DIST_DIR, 'embed'), { recursive: true });

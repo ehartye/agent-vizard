@@ -20,6 +20,7 @@ import {
 } from '../../vendor/vizardfm/bbs/src/renderer.js';
 import { AudioHub } from '../../vendor/vizardfm/bbs/src/io.js';
 import { VIZ_FLAG } from '../../vendor/vizardfm/bbs/src/protocol.js';
+import { PARAM_KEY_ALIASES, SCENE_ALIASES, STINGER_ALIASES, discreteBucketByte, encodeZoomValue, slugify } from './name-tables.js';
 import { LOGO_BG_NAMES, LOGO_COLOR_NAMES, LOGO_MOTION_NAMES, LOGO_STYLE_NAMES } from '../../vendor/vizardfm/bbs/src/scenes/logo.js';
 import { HORIZON_BG_NAMES, HORIZON_LAND_NAMES, HORIZON_MAIN_NAMES, HORIZON_SKY_NAMES, HORIZON_VIZ_NAMES } from '../../vendor/vizardfm/bbs/src/scenes/horizon.js';
 import { ZENITH_BG_NAMES, ZENITH_GROUND_NAMES, ZENITH_MAIN_NAMES, ZENITH_TROPO_NAMES, ZENITH_VIZ_NAMES } from '../../vendor/vizardfm/bbs/src/scenes/zenith.js';
@@ -43,35 +44,68 @@ const DISCRETE = {
   8: [TALKING_HEAD_HOST_NAMES, TALKING_HEAD_DESK_NAMES, TALKING_HEAD_AD_NAMES, TALKING_HEAD_BACKDROP_NAMES, TALKING_HEAD_ATMO_NAMES],
 };
 const DEFAULT_PARAMS = [128, 128, 96, 160, 128, 128, 64, 128];
-const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-const bucket = (i, n) => Math.min(255, Math.floor(((i + 0.5) * 256) / n));
 const clampByte = (v) => Math.max(0, Math.min(255, Math.round(v)));
 
-/** Scene index from a name ('Tek P31 Scope', 'tek-p31-scope') or index. Unknown names throw with the list. */
+// The resolvers below follow src/catalog/scenes.ts step for step (tests/browser-source.test.ts checks it).
+
+/** Scene index from a name ('Tek P31 Scope', 'tek-p31-scope', an alias such as 'scope') or index. */
 export function resolveScene(nameOrId) {
-  if (typeof nameOrId === 'number' && Number.isInteger(nameOrId) && nameOrId >= 0 && nameOrId < SCENES.length) return nameOrId;
-  const i = SCENES.findIndex((n) => slug(n) === slug(nameOrId));
-  if (i < 0) throw new Error(`Unknown vizard scene "${nameOrId}". Scenes: ${SCENES.join(', ')}`);
-  return i;
+  if (typeof nameOrId === 'number') {
+    if (Number.isInteger(nameOrId) && nameOrId >= 0 && nameOrId < SCENES.length) return nameOrId;
+    throw new Error(`Unknown vizard scene id: ${nameOrId} (expected 0..${SCENES.length - 1})`);
+  }
+  const key = slugify(nameOrId);
+  if (/^\d+$/.test(key)) return resolveScene(Number(key));
+  const exact = SCENES.findIndex((n) => slugify(n) === key || n.toLowerCase() === String(nameOrId).toLowerCase());
+  if (exact >= 0) return exact;
+  if (key in SCENE_ALIASES) return SCENE_ALIASES[key];
+  throw new Error(`Unknown vizard scene "${nameOrId}". Scenes: ${SCENES.join(', ')}`);
 }
 
-/** Palette index from a name or index. */
+/** Palette index from a name, part of a name, or index. */
 export function resolvePalette(nameOrId) {
-  if (typeof nameOrId === 'number' && Number.isInteger(nameOrId) && nameOrId >= 0 && nameOrId < PALETTES.length) return nameOrId;
-  const i = PALETTES.findIndex((n) => slug(n) === slug(nameOrId));
-  if (i < 0) throw new Error(`Unknown vizard palette "${nameOrId}". Palettes: ${PALETTES.join(', ')}`);
-  return i;
+  if (typeof nameOrId === 'number') {
+    if (Number.isInteger(nameOrId) && nameOrId >= 0 && nameOrId < PALETTES.length) return nameOrId;
+    throw new Error(`Unknown vizard palette id: ${nameOrId} (expected 0..${PALETTES.length - 1})`);
+  }
+  const key = slugify(nameOrId);
+  if (/^\d+$/.test(key)) return resolvePalette(Number(key));
+  const exact = PALETTES.findIndex((n) => slugify(n) === key || n.toLowerCase() === String(nameOrId).toLowerCase());
+  if (exact >= 0) return exact;
+  const partial = PALETTES.findIndex((n) => slugify(n).includes(key));
+  if (partial >= 0) return partial;
+  throw new Error(`Unknown vizard palette "${nameOrId}". Palettes: ${PALETTES.join(', ')}`);
+}
+
+function paramIndex(sceneId, key) {
+  const labels = SCENE_PARAM_LABELS[sceneId];
+  const k = slugify(key);
+  const knob = /^k([1-8])$/.exec(k) || /^knob-?([1-8])$/.exec(k) || /^u-?knob-?([1-8])$/.exec(k) || /^p([0-7])$/.exec(k);
+  if (knob) return k.startsWith('p') ? Number(knob[1]) : Number(knob[1]) - 1;
+  for (let i = 0; i < labels.length; i++) {
+    const l = slugify(labels[i]);
+    if (l === k || l.replace(/-/g, '') === k.replace(/-/g, '')) return i;
+  }
+  for (const alt of PARAM_KEY_ALIASES[k.replace(/-/g, '')] ?? []) {
+    const i = labels.findIndex((l) => slugify(l) === alt);
+    if (i >= 0) return i;
+  }
+  throw new Error(`Unknown parameter "${key}" for ${SCENES[sceneId]}. Parameters: ${labels.join(', ')} (or k1..k8)`);
 }
 
 /**
- * Eight scene parameter bytes from an array (0..255, or 0..1 fractions) or an object keyed by the scene's
- * parameter labels; discrete layers take their option names ({ main: 'Phoenix', ground: 'Mountains/Rivers' }).
+ * Eight scene parameter bytes, exactly as a .vizard.json "params" value: an array of 8 (0..255, or 0..1
+ * fractions) or an object keyed by parameter labels, aliases or k1..k8; discrete layers take option names
+ * ({ main: 'Phoenix', ground: 'Mountains/Rivers' }); zoom and scale take 0..1, 0.5..2.0 or 50..200 (%).
  */
 export function resolveParams(sceneId, input, base = DEFAULT_PARAMS) {
   const out = base.slice(0, 8).map(clampByte);
+  while (out.length < 8) out.push(128);
   if (!input) return out;
   if (Array.isArray(input)) {
-    input.slice(0, 8).forEach((v, i) => {
+    if (input.length !== 8) throw new Error(`params array must have exactly 8 numbers (got ${input.length})`);
+    input.forEach((v, i) => {
+      if (!Number.isFinite(v)) throw new Error(`params[${i}] must be a finite number`);
       out[i] = v > 1 ? clampByte(v) : clampByte(Math.max(0, v) * 255);
     });
     return out;
@@ -79,30 +113,42 @@ export function resolveParams(sceneId, input, base = DEFAULT_PARAMS) {
   const labels = SCENE_PARAM_LABELS[sceneId];
   const lists = DISCRETE[sceneId] ?? [];
   for (const [key, val] of Object.entries(input)) {
-    const k = slug(key);
-    const knob = /^k([1-8])$/.exec(k);
-    const idx = knob ? Number(knob[1]) - 1 : labels.findIndex((l) => slug(l) === k || slug(l).replace(/-/g, '') === k.replace(/-/g, ''));
-    if (idx < 0) throw new Error(`Unknown parameter "${key}" for ${SCENES[sceneId]}. Parameters: ${labels.join(', ')}`);
+    const idx = paramIndex(sceneId, key);
     const options = lists[idx];
     if (options) {
-      const choice = typeof val === 'number' ? val : options.findIndex((o) => slug(o) === slug(val));
-      if (!(choice >= 0 && choice < options.length)) {
-        throw new Error(`Unknown option "${val}" for ${SCENES[sceneId]}.${labels[idx]}. Options: ${options.join(', ')}`);
-      }
-      out[idx] = bucket(choice, options.length);
+      let choice = -1;
+      if (typeof val === 'string') choice = options.findIndex((o) => slugify(o) === slugify(val) || o.toLowerCase() === val.toLowerCase());
+      else if (Number.isInteger(val) && val >= 0 && val < options.length) choice = val;
+      if (choice < 0) throw new Error(`Unknown option "${val}" for ${SCENES[sceneId]}.${labels[idx]}. Options: ${options.join(', ')}`);
+      out[idx] = discreteBucketByte(choice, options.length);
+    } else if (typeof val === 'number' && Number.isFinite(val)) {
+      const l = slugify(labels[idx]);
+      if (l === 'zoom' || l === 'scale') out[idx] = encodeZoomValue(val);
+      else if (val > 1 && val <= 255) out[idx] = Math.round(val);
+      else out[idx] = clampByte(Math.max(0, Math.min(1, val)) * 255);
     } else {
-      out[idx] = val > 1 ? clampByte(val) : clampByte(Math.max(0, val) * 255);
+      throw new Error(`Parameter ${SCENES[sceneId]}.${labels[idx]} expects a number (got ${typeof val})`);
     }
   }
   return out;
 }
 
-/** Stinger bit mask from names ('RGB', 'Mir X') or indexes. */
+/** Stinger bit mask from names ('RGB', 'Mir X'), aliases ('rgb-split', 'mirror-x') or indexes. */
 export function stingerMask(names) {
   let mask = 0;
   for (const n of [].concat(names ?? [])) {
-    const i = typeof n === 'number' ? n : STINGERS.findIndex((s) => slug(s) === slug(n));
-    if (!(i >= 0 && i < STINGERS.length)) throw new Error(`Unknown vizard stinger "${n}". Stingers: ${STINGERS.join(', ')}`);
+    if (typeof n === 'number') {
+      if (!(Number.isInteger(n) && n >= 0 && n < STINGERS.length)) throw new Error(`Invalid vizard stinger index: ${n}`);
+      mask |= 1 << n;
+      continue;
+    }
+    const key = slugify(n);
+    if (key in STINGER_ALIASES) {
+      mask |= 1 << STINGER_ALIASES[key];
+      continue;
+    }
+    const i = STINGERS.findIndex((s) => slugify(s) === key || s.toLowerCase() === String(n).toLowerCase());
+    if (i < 0) throw new Error(`Unknown vizard stinger "${n}". Stingers: ${STINGERS.join(', ')}`);
     mask |= 1 << i;
   }
   return mask;
