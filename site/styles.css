@@ -452,3 +452,28 @@ body.theater-mode .bench-grid { display: block; padding: 0; max-width: none; }
 body.theater-mode .monitor-bay { padding: 0; border: none; border-radius: 0; height: 100vh; }
 body.theater-mode .crt-stage-shell { height: 100vh; padding: 0; border: none; border-radius: 0; }
 body.theater-mode .crt-bezel { width: 100vw; height: 100vh; border: none; border-radius: 0; padding: 0; }
+
+/* Made together: agent-suite-showcase */
+.suite-card {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.suite-card video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: #0e0f24;
+  image-rendering: pixelated;
+}
+.suite-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@media (max-width: 860px) {
+  .suite-card { grid-template-columns: 1fr; }
+}
