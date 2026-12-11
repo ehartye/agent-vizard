@@ -35,3 +35,7 @@ Resolve `<plugin-root>` as two directories above `vizard-compose/`. Write `vizar
 5. **Optional LAN preview or hardware SysEx export:**
    - Live interactive review & WebMIDI FM-1 sync: `vizard preview video.vizard.json` (base patch only: sprites and the stage need `vizard render`)
    - Hardware VizardFM preset slot (`0..23`): `vizard sysex video.vizard.json -o preset.syx --slot 0`
+
+## Live in a web page
+
+When the visuals must run live inside another page or game (a Phaser or three.js texture, a light colour, a canvas layer driven by note events) rather than be exported, use VizardSource: read [references/live-source.md](references/live-source.md).

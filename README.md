@@ -14,6 +14,17 @@ MPL-2.0 audio-reactive visual synthesizer, 9-scene music-video/GIF renderer, cus
 - **agent-sprites Layers:** Composite [agent-sprites](https://github.com/ehartye/agent-sprites) build outputs below or above the scene, place the scene in a window or screen with a `stage`, play atlas tags on beats, bars or band hits, and light sprites through their normal maps with the music. See `templates/sprite-stage/` and `skills/vizard-compose/references/sprite-stage.md`.
 - **LAN Preview & Hardware SysEx:** Plain-HTTP LAN preview server with 240×240 FM-1 bezel / HD stage, in-browser `Mediabunny` MP4 recording, WebMIDI SysEx output, and `.syx` hardware preset export (`slot 0..23`).
 
+## Live in a web page (0.3.0)
+
+`VizardSource` renders any vizard scene, palette or Custom GLSL shader into a canvas from live audio and note events, for use as a texture or light source inside another renderer (Phaser, three.js, a 2D canvas). It is served at `https://ehartye.github.io/agent-vizard/embed/vizard-source.js`; see [skills/vizard-compose/references/live-source.md](skills/vizard-compose/references/live-source.md).
+
+```js
+import { VizardSource } from 'https://ehartye.github.io/agent-vizard/embed/vizard-source.js';
+const viz = new VizardSource({ width: 320, height: 180, scene: 'EYESY Orbit', palette: 'Bioluminescent' });
+viz.listen(audioNode);           // or viz.pulse(0.8) from note events
+requestAnimationFrame(function f(t) { viz.render(t / 1000); requestAnimationFrame(f); });
+```
+
 ## Quick Start (Node >= 24)
 
 ```sh

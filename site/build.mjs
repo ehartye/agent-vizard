@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Assemble static GitHub Pages showcase & embed bundle into site/dist/.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,6 +17,16 @@ for (const file of ['index.html', 'styles.css', 'app.js', 'sprite-stage.js']) {
 }
 // Shared normal-map lighting, also used by the headless renderer's sprite layers.
 cpSync(join(ROOT, 'src', 'browser', 'sprite-light.js'), join(DIST_DIR, 'sprite-light.js'));
+
+mkdirSync(join(DIST_DIR, 'embed'), { recursive: true });
+// VizardSource: vizard scenes as a live texture/light source for other renderers. In the repo it imports
+// ../../vendor/; on the site it sits in embed/ beside vendor/, one level up.
+writeFileSync(
+  join(DIST_DIR, 'embed', 'vizard-source.js'),
+  readFileSync(join(ROOT, 'src', 'browser', 'vizard-source.js'), 'utf8').replaceAll("'../../vendor/", "'../vendor/"),
+  'utf8',
+);
+cpSync(join(ROOT, 'src', 'browser', 'name-tables.js'), join(DIST_DIR, 'embed', 'name-tables.js'));
 
 if (existsSync(join(SITE_DIR, 'embed'))) {
   cpSync(join(SITE_DIR, 'embed'), join(DIST_DIR, 'embed'), { recursive: true });

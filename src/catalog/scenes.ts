@@ -44,9 +44,17 @@ import {
   TALKING_HEAD_HOST_NAMES,
   formatTalkingHeadParam,
 } from '../../vendor/vizardfm/bbs/src/scenes/talking_head.js';
+import {
+  PARAM_KEY_ALIASES,
+  SCENE_ALIASES,
+  STINGER_ALIASES,
+  discreteBucketByte,
+  encodeZoomValue,
+  slugify,
+} from '../browser/name-tables.js';
 import { VizardError } from '../errors.ts';
 
-export { DEFAULT_CUSTOM_GLSL, VIZ_FLAG, worldZoomPct };
+export { DEFAULT_CUSTOM_GLSL, VIZ_FLAG, worldZoomPct, discreteBucketByte, slugify };
 
 export interface SceneDescriptor {
   id: number;
@@ -88,12 +96,6 @@ export interface CuratedPreset {
   description: string;
 }
 
-export function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
 
 const DEFAULT_PARAMS = [128, 128, 96, 160, 128, 128, 64, 128];
 
@@ -136,31 +138,6 @@ export const SCENES: readonly SceneDescriptor[] = SCENE_NAMES.map((name: string,
   defaultParams: [...DEFAULT_PARAMS],
 }));
 
-const SCENE_ALIASES: Record<string, number> = {
-  hat: 0,
-  logo: 0,
-  'vizard-hat': 0,
-  eyesy: 1,
-  orbit: 1,
-  scope: 2,
-  tek: 2,
-  lissajous: 2,
-  oscilloscope: 2,
-  atari: 3,
-  c240: 3,
-  lzx: 4,
-  rasterizer: 4,
-  dx7: 5,
-  wireframe: 5,
-  horizon: 6,
-  zenith: 7,
-  talking: 8,
-  'talking-head': 8,
-  broadcast: 8,
-  glsl: 9,
-  shader: 9,
-  custom: 9,
-};
 
 export const PALETTES: readonly PaletteDescriptor[] = BUILTIN_PALETTES.map(
   (p: { name: string; stops: number[][]; world?: unknown }, id: number) => ({
@@ -183,42 +160,7 @@ export const STINGERS: readonly StingerDescriptor[] = STINGER_DEFS.map(
   }),
 );
 
-const STINGER_ALIASES: Record<string, number> = {
-  invert: 0,
-  flash: 1,
-  'phosphor-flash': 1,
-  zoom: 2,
-  'zoom-burst': 2,
-  glitch: 3,
-  'scanline-glitch': 3,
-  spin: 4,
-  'camera-spin': 4,
-  strobe: 5,
-  'strobe-black': 5,
-  solar: 6,
-  solarize: 6,
-  mosaic: 7,
-  pixelate: 7,
-  rgb: 8,
-  'rgb-split': 8,
-  'mir-x': 9,
-  'mirror-x': 9,
-  'mir-y': 10,
-  'mirror-y': 10,
-  smear: 11,
-  'trail-max': 11,
-  noise: 12,
-  'white-noise': 12,
-  hue: 13,
-  'hue-rotate': 13,
-  drop: 14,
-  'beat-drop': 14,
-};
 
-export function discreteBucketByte(choiceIdx: number, count: number): number {
-  const clamped = Math.max(0, Math.min(count - 1, Math.floor(choiceIdx)));
-  return Math.min(255, Math.floor(((clamped + 0.5) * 256) / count));
-}
 
 export function decodeDiscreteIndex(rawByte: number, count: number): number {
   const b = Math.max(0, Math.min(255, Math.round(rawByte)));
@@ -287,13 +229,6 @@ export function resolveStingerMask(stingers: readonly (string | number)[] | unde
   return mask;
 }
 
-const PARAM_KEY_ALIASES: Record<string, string[]> = {
-  adscreen: ['ad-screen', 'ad'],
-  atmosphere: ['atmo'],
-  background: ['bg'],
-  troposphere: ['tropo'],
-  viz: ['visualizer'],
-};
 
 function findParamIndex(scene: SceneDescriptor, key: string): number {
   const k = slugify(key);
@@ -318,18 +253,6 @@ function findParamIndex(scene: SceneDescriptor, key: string): number {
   );
 }
 
-function encodeZoomValue(val: number): number {
-  // Accept 0..1 normalized, 0.5..2.0 multiplier, or 50..200 percentage
-  if (val > 2.0 && val <= 200) {
-    const norm = (val - 50) / 150;
-    return Math.max(0, Math.min(255, Math.round(norm * 255)));
-  }
-  if (val > 1.0 && val <= 2.0) {
-    const norm = (val - 0.5) / 1.5;
-    return Math.max(0, Math.min(255, Math.round(norm * 255)));
-  }
-  return Math.max(0, Math.min(255, Math.round(Math.max(0, Math.min(1, val)) * 255)));
-}
 
 export function resolveSceneParams(
   sceneId: number,
