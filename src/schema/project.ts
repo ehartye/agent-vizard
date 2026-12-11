@@ -98,6 +98,104 @@ const patchSchema = z.strictObject({
   autoBeatStingers: autoBeatStingersSchema,
 });
 
+const hexColor = z.string().regex(/^#(?:[0-9a-fA-F]{6})$/, 'must be a #rrggbb hex colour');
+const blendSchema = z.enum(['source-over', 'screen', 'lighter', 'multiply', 'overlay', 'soft-light']);
+const spriteIdSchema = z.string().regex(/^[a-z][a-z0-9_-]{0,39}$/, 'must be a lowercase id (a-z, 0-9, _ or -)');
+const audioSourceSchema = z.union([
+  z.literal('beat'),
+  z.literal('rms'),
+  z.strictObject({ band: z.number().int().min(0).max(15) }),
+]);
+
+const vizRectSchema = z.strictObject({
+  x: z.number().int().min(0).optional(),
+  y: z.number().int().min(0).optional(),
+  width: z.number().int().min(2).optional(),
+  height: z.number().int().min(2).optional(),
+  pixelSize: z.number().int().min(1).max(16).optional(),
+  opacity: z.number().min(0).max(1).optional(),
+  blend: blendSchema.optional(),
+});
+
+const stageSchema = z
+  .strictObject({
+    background: hexColor.optional(),
+    viz: vizRectSchema.optional(),
+  })
+  .optional();
+
+const spriteReactionSchema = z
+  .strictObject({
+    on: audioSourceSchema,
+    threshold: z.number().int().min(1).max(255).optional(),
+    tag: z.string().min(1),
+    holdBeats: z.number().positive().optional(),
+    holdSec: z.number().positive().optional(),
+  })
+  .refine((r) => !(r.holdBeats !== undefined && r.holdSec !== undefined), {
+    message: 'Reaction cannot specify both "holdBeats" and "holdSec"',
+  });
+
+const spriteLightSchema = z.strictObject({
+  mode: z.enum(['audio-lamp', 'beat-rim', 'warm-lantern']).optional(),
+  glow: z.number().min(0).max(1).optional(),
+  color: hexColor.optional(),
+});
+
+const spriteSchema = z
+  .strictObject({
+    id: spriteIdSchema,
+    manifest: z.string().min(1).optional(),
+    sheet: z.string().min(1).optional(),
+    atlas: z.string().min(1).optional(),
+    normalSheet: z.string().min(1).optional(),
+    tag: z.string().min(1).optional(),
+    x: z.number().int().optional(),
+    y: z.number().int().optional(),
+    scale: z.number().int().min(1).max(32).optional(),
+    layer: z.enum(['below', 'above']).optional(),
+    opacity: z.number().min(0).max(1).optional(),
+    blend: blendSchema.optional(),
+    flipX: z.boolean().optional(),
+    visible: z.boolean().optional(),
+    playback: z.enum(['loop', 'beat', 'step', 'bar', 'hold']).optional(),
+    speed: z.number().positive().max(16).optional(),
+    reactions: z.array(spriteReactionSchema).max(8).optional(),
+    bounce: z
+      .strictObject({
+        on: audioSourceSchema,
+        pixels: z.number().int().min(1).max(64),
+      })
+      .optional(),
+    light: spriteLightSchema.optional(),
+  })
+  .superRefine((sp, ctx) => {
+    const hasManifest = sp.manifest !== undefined;
+    const hasFiles = sp.sheet !== undefined || sp.atlas !== undefined;
+    if (hasManifest === hasFiles) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Sprite must specify either "manifest" or both "sheet" and "atlas"',
+      });
+    } else if (!hasManifest && (sp.sheet === undefined || sp.atlas === undefined)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Sprite files need both "sheet" and "atlas"' });
+    }
+    if (hasManifest && sp.normalSheet !== undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: '"normalSheet" is read from the manifest; set it only with "sheet" and "atlas"',
+      });
+    }
+  });
+
+const spriteCueSchema = z.strictObject({
+  tag: z.string().min(1).optional(),
+  visible: z.boolean().optional(),
+  x: z.number().int().optional(),
+  y: z.number().int().optional(),
+  opacity: z.number().min(0).max(1).optional(),
+});
+
 const timelineCueSchema = z
   .strictObject({
     atSec: z.number().min(0).optional(),
@@ -114,6 +212,7 @@ const timelineCueSchema = z
     stingers: z.array(stingerRef).optional(),
     stingerDurationSec: z.number().positive().optional(),
     stingerDurationBeats: z.number().positive().optional(),
+    sprites: z.record(spriteIdSchema, spriteCueSchema).optional(),
   })
   .superRefine((cue, ctx) => {
     const hasSec = cue.atSec !== undefined;
@@ -138,11 +237,36 @@ export const vizardProjectSchema = z.strictObject({
   audio: z.union([audioWavSchema, audioSyntheticSchema]),
   canvas: canvasSchema,
   patch: patchSchema,
+  stage: stageSchema,
+  sprites: z.array(spriteSchema).max(16).optional(),
   timeline: z.array(timelineCueSchema).optional(),
+}).superRefine((proj, ctx) => {
+  const ids = new Set<string>();
+  (proj.sprites ?? []).forEach((sp, i) => {
+    if (ids.has(sp.id)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['sprites', i, 'id'], message: `Duplicate sprite id "${sp.id}"` });
+    }
+    ids.add(sp.id);
+  });
+  (proj.timeline ?? []).forEach((cue, i) => {
+    for (const id of Object.keys(cue.sprites ?? {})) {
+      if (!ids.has(id)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['timeline', i, 'sprites', id],
+          message: `Timeline cue names unknown sprite "${id}"`,
+        });
+      }
+    }
+  });
 });
 
 export type VizardProject = z.infer<typeof vizardProjectSchema>;
 export type VizardFlags = NonNullable<z.infer<typeof flagsSchema>>;
+export type VizardSprite = z.infer<typeof spriteSchema>;
+export type VizardSpriteCue = z.infer<typeof spriteCueSchema>;
+export type VizardStage = NonNullable<z.infer<typeof stageSchema>>;
+export type VizardAudioSource = z.infer<typeof audioSourceSchema>;
 
 export function parseVizardProject(raw: unknown): VizardProject {
   const result = vizardProjectSchema.safeParse(raw);

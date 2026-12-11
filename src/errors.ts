@@ -8,7 +8,8 @@ export type VizardErrorCode =
   | 'E_FFMPEG'
   | 'E_BROWSER'
   | 'E_CONFLICT'
-  | 'E_ARGS';
+  | 'E_ARGS'
+  | 'E_SPRITE';
 
 export class VizardError extends Error {
   readonly code: VizardErrorCode;

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { describe, expect, it } from 'vitest';
 import { runDoctor } from '../../src/doctor.ts';
+import { resolveFfmpegBinary } from '../../src/render/ffmpeg.ts';
 import { CHROMIUM_LAUNCH_ARGS, renderPlanToVideo } from '../../src/render/headless-renderer.ts';
 import { parseVizardProject } from '../../src/schema/project.ts';
 import { compileProjectTimeline } from '../../src/timeline/compile.ts';
@@ -63,6 +64,31 @@ describe('E2E headless video, GLSL, contact sheet, and GitHub Pages showcase', (
       const glslReceipt = await renderPlanToVideo(glslPlan, { outputPath: glslOut });
       expect(glslReceipt.bytes).toBeGreaterThan(3000);
       expect(readFileSync(glslOut).subarray(4, 8).toString('ascii')).toBe('ftyp');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60000);
+
+  it('composites agent-sprites layers around a placed viz rectangle (sprite-stage template)', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'agent-vizard-sprites-'));
+    try {
+      const templateDir = join(ROOT, 'templates', 'sprite-stage');
+      const proj = parseVizardProject(JSON.parse(readFileSync(join(templateDir, 'window-wizard.vizard.json'), 'utf8')));
+      const plan = compileProjectTimeline(proj, { baseDir: templateDir, maxSeconds: 1 });
+      const out = join(dir, 'window.mp4');
+      const stills = join(dir, 'stills');
+      const receipt = await renderPlanToVideo(plan, { outputPath: out, stillsDir: stills, stillCount: 2 });
+      expect(readFileSync(out).subarray(4, 8).toString('ascii')).toBe('ftyp');
+      expect(receipt.stillsWritten?.length).toBe(2);
+      // Decode the first still to RGBA and probe art pixels (scale 5): wall, window mullion, window opening.
+      const raw = execFileSync(resolveFfmpegBinary(), ['-loglevel', 'error', '-i', receipt.stillsWritten![0], '-f', 'rawvideo', '-pix_fmt', 'rgba', 'pipe:1']);
+      const at = (ax: number, ay: number) => {
+        const i = ((ay * 5 + 2) * plan.renderWidth + (ax * 5 + 2)) * 4;
+        return [raw[i], raw[i + 1], raw[i + 2]];
+      };
+      expect(at(1, 1)).toEqual([0x3f, 0x3f, 0x74]); // stone wall from the sprite sheet
+      expect(at(30, 25)).toEqual([0x8a, 0x6f, 0x30]); // mullion drawn above the viz
+      expect(at(24, 30)).not.toEqual([0x3f, 0x3f, 0x74]); // the opening shows the vizard scene
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

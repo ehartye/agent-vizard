@@ -1,0 +1,1870 @@
+[
+  {
+    "command": "new",
+    "name": "window-wizard",
+    "size": "96x54",
+    "rows": 1,
+    "cols": 6,
+    "palette": "db-32"
+  },
+  {
+    "command": "clear",
+    "cell": "0,0"
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "wall_0",
+    "color": "#3f3f74",
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 44,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_1",
+    "color": "#323264",
+    "x": 0,
+    "y": 2,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_2",
+    "color": "#323264",
+    "x": 12,
+    "y": 2,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_3",
+    "color": "#323264",
+    "x": 24,
+    "y": 2,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_4",
+    "color": "#323264",
+    "x": 36,
+    "y": 2,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_5",
+    "color": "#323264",
+    "x": 48,
+    "y": 2,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_6",
+    "color": "#323264",
+    "x": 60,
+    "y": 2,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_7",
+    "color": "#323264",
+    "x": 72,
+    "y": 2,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_8",
+    "color": "#323264",
+    "x": 84,
+    "y": 2,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_9",
+    "color": "#323264",
+    "x": 0,
+    "y": 8,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_10",
+    "color": "#323264",
+    "x": 12,
+    "y": 8,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_11",
+    "color": "#323264",
+    "x": 24,
+    "y": 8,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_12",
+    "color": "#323264",
+    "x": 36,
+    "y": 8,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_13",
+    "color": "#323264",
+    "x": 48,
+    "y": 8,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_14",
+    "color": "#323264",
+    "x": 60,
+    "y": 8,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_15",
+    "color": "#323264",
+    "x": 72,
+    "y": 8,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_16",
+    "color": "#323264",
+    "x": 84,
+    "y": 8,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_17",
+    "color": "#323264",
+    "x": 0,
+    "y": 14,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_18",
+    "color": "#323264",
+    "x": 12,
+    "y": 14,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_19",
+    "color": "#323264",
+    "x": 24,
+    "y": 14,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_20",
+    "color": "#323264",
+    "x": 36,
+    "y": 14,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_21",
+    "color": "#323264",
+    "x": 48,
+    "y": 14,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_22",
+    "color": "#323264",
+    "x": 60,
+    "y": 14,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_23",
+    "color": "#323264",
+    "x": 72,
+    "y": 14,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_24",
+    "color": "#323264",
+    "x": 84,
+    "y": 14,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_25",
+    "color": "#323264",
+    "x": 0,
+    "y": 20,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_26",
+    "color": "#323264",
+    "x": 12,
+    "y": 20,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_27",
+    "color": "#323264",
+    "x": 24,
+    "y": 20,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_28",
+    "color": "#323264",
+    "x": 36,
+    "y": 20,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_29",
+    "color": "#323264",
+    "x": 48,
+    "y": 20,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_30",
+    "color": "#323264",
+    "x": 60,
+    "y": 20,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_31",
+    "color": "#323264",
+    "x": 72,
+    "y": 20,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_32",
+    "color": "#323264",
+    "x": 84,
+    "y": 20,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_33",
+    "color": "#323264",
+    "x": 0,
+    "y": 26,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_34",
+    "color": "#323264",
+    "x": 12,
+    "y": 26,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_35",
+    "color": "#323264",
+    "x": 24,
+    "y": 26,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_36",
+    "color": "#323264",
+    "x": 36,
+    "y": 26,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_37",
+    "color": "#323264",
+    "x": 48,
+    "y": 26,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_38",
+    "color": "#323264",
+    "x": 60,
+    "y": 26,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_39",
+    "color": "#323264",
+    "x": 72,
+    "y": 26,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_40",
+    "color": "#323264",
+    "x": 84,
+    "y": 26,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_41",
+    "color": "#323264",
+    "x": 0,
+    "y": 32,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_42",
+    "color": "#323264",
+    "x": 12,
+    "y": 32,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_43",
+    "color": "#323264",
+    "x": 24,
+    "y": 32,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_44",
+    "color": "#323264",
+    "x": 36,
+    "y": 32,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_45",
+    "color": "#323264",
+    "x": 48,
+    "y": 32,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_46",
+    "color": "#323264",
+    "x": 60,
+    "y": 32,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_47",
+    "color": "#323264",
+    "x": 72,
+    "y": 32,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_48",
+    "color": "#323264",
+    "x": 84,
+    "y": 32,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_49",
+    "color": "#323264",
+    "x": 0,
+    "y": 38,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_50",
+    "color": "#323264",
+    "x": 12,
+    "y": 38,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_51",
+    "color": "#323264",
+    "x": 24,
+    "y": 38,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_52",
+    "color": "#323264",
+    "x": 36,
+    "y": 38,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_53",
+    "color": "#323264",
+    "x": 48,
+    "y": 38,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_54",
+    "color": "#323264",
+    "x": 60,
+    "y": 38,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_55",
+    "color": "#323264",
+    "x": 72,
+    "y": 38,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "mortar_56",
+    "color": "#323264",
+    "x": 84,
+    "y": 38,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "polygon",
+    "name": "window_cut_57",
+    "points": [
+      [
+        18,
+        38
+      ],
+      [
+        18,
+        16
+      ],
+      [
+        22,
+        10
+      ],
+      [
+        30,
+        7
+      ],
+      [
+        38,
+        10
+      ],
+      [
+        42,
+        16
+      ],
+      [
+        42,
+        38
+      ]
+    ],
+    "filled": true,
+    "erase": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "polyline",
+    "name": "window_frame_58",
+    "color": "#8a6f30",
+    "points": [
+      [
+        17,
+        39
+      ],
+      [
+        17,
+        16
+      ],
+      [
+        21,
+        9
+      ],
+      [
+        30,
+        6
+      ],
+      [
+        39,
+        9
+      ],
+      [
+        43,
+        16
+      ],
+      [
+        43,
+        39
+      ]
+    ],
+    "width": 2
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "window_mullion_59",
+    "color": "#8a6f30",
+    "x": 29,
+    "y": 7,
+    "w": 2,
+    "h": 32,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "sill_60",
+    "color": "#9badb7",
+    "x": 14,
+    "y": 38,
+    "w": 32,
+    "h": 3,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "sill_light_61",
+    "color": "#cbdbfc",
+    "x": 14,
+    "y": 38,
+    "w": 32,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "floor_62",
+    "color": "#45283c",
+    "x": 0,
+    "y": 44,
+    "w": 96,
+    "h": 10,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "floor_seam_63",
+    "color": "#2f1d2b",
+    "x": 0,
+    "y": 44,
+    "w": 1,
+    "h": 10,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "floor_seam_64",
+    "color": "#2f1d2b",
+    "x": 9,
+    "y": 44,
+    "w": 1,
+    "h": 10,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "floor_seam_65",
+    "color": "#2f1d2b",
+    "x": 18,
+    "y": 44,
+    "w": 1,
+    "h": 10,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "floor_seam_66",
+    "color": "#2f1d2b",
+    "x": 27,
+    "y": 44,
+    "w": 1,
+    "h": 10,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "floor_seam_67",
+    "color": "#2f1d2b",
+    "x": 36,
+    "y": 44,
+    "w": 1,
+    "h": 10,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "floor_seam_68",
+    "color": "#2f1d2b",
+    "x": 45,
+    "y": 44,
+    "w": 1,
+    "h": 10,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "floor_seam_69",
+    "color": "#2f1d2b",
+    "x": 54,
+    "y": 44,
+    "w": 1,
+    "h": 10,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "floor_seam_70",
+    "color": "#2f1d2b",
+    "x": 63,
+    "y": 44,
+    "w": 1,
+    "h": 10,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "floor_seam_71",
+    "color": "#2f1d2b",
+    "x": 72,
+    "y": 44,
+    "w": 1,
+    "h": 10,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "floor_seam_72",
+    "color": "#2f1d2b",
+    "x": 81,
+    "y": 44,
+    "w": 1,
+    "h": 10,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "floor_seam_73",
+    "color": "#2f1d2b",
+    "x": 90,
+    "y": 44,
+    "w": 1,
+    "h": 10,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "desk_top_74",
+    "color": "#8f563b",
+    "x": 52,
+    "y": 34,
+    "w": 26,
+    "h": 3,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "desk_leg_75",
+    "color": "#663931",
+    "x": 54,
+    "y": 37,
+    "w": 2,
+    "h": 9,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "desk_leg_76",
+    "color": "#663931",
+    "x": 74,
+    "y": 37,
+    "w": 2,
+    "h": 9,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "book_77",
+    "color": "#ac3232",
+    "x": 56,
+    "y": 31,
+    "w": 8,
+    "h": 3,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "book_pages_78",
+    "color": "#eec39a",
+    "x": 57,
+    "y": 31,
+    "w": 6,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "candle_79",
+    "color": "#eec39a",
+    "x": 69,
+    "y": 29,
+    "w": 2,
+    "h": 5,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "flame_80",
+    "color": "#fbf236",
+    "x": 69,
+    "y": 27,
+    "w": 1,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,0",
+    "type": "rect",
+    "name": "flame_81",
+    "color": "#df7126",
+    "x": 69,
+    "y": 28,
+    "w": 1,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "name",
+    "cell": "0,0",
+    "as": "room"
+  },
+  {
+    "command": "clear",
+    "cell": "0,1"
+  },
+  {
+    "command": "draw",
+    "cell": "0,1",
+    "type": "polygon",
+    "name": "robe_82",
+    "color": "#5b6ee1",
+    "points": [
+      [
+        77,
+        45
+      ],
+      [
+        79,
+        32
+      ],
+      [
+        85,
+        32
+      ],
+      [
+        87,
+        45
+      ]
+    ],
+    "filled": true,
+    "surface": {
+      "normal": {
+        "mode": "dome",
+        "depth": 3
+      }
+    }
+  },
+  {
+    "command": "draw",
+    "cell": "0,1",
+    "type": "rect",
+    "name": "robe_trim_83",
+    "color": "#cbdbfc",
+    "x": 77,
+    "y": 44,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,1",
+    "type": "rect",
+    "name": "face_84",
+    "color": "#d9a066",
+    "x": 80,
+    "y": 29,
+    "w": 4,
+    "h": 3,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,1",
+    "type": "rect",
+    "name": "eye_85",
+    "color": "#222034",
+    "x": 83,
+    "y": 30,
+    "w": 1,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,1",
+    "type": "rect",
+    "name": "beard_86",
+    "color": "#cbdbfc",
+    "x": 80,
+    "y": 31,
+    "w": 4,
+    "h": 3,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,1",
+    "type": "polygon",
+    "name": "hat_87",
+    "color": "#3f3f74",
+    "points": [
+      [
+        77,
+        29
+      ],
+      [
+        82,
+        19
+      ],
+      [
+        87,
+        29
+      ]
+    ],
+    "filled": true,
+    "surface": {
+      "normal": {
+        "mode": "dome",
+        "depth": 2
+      }
+    }
+  },
+  {
+    "command": "draw",
+    "cell": "0,1",
+    "type": "rect",
+    "name": "hat_band_88",
+    "color": "#fbf236",
+    "x": 78,
+    "y": 28,
+    "w": 9,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,1",
+    "type": "rect",
+    "name": "staff_89",
+    "color": "#8f563b",
+    "x": 75,
+    "y": 27,
+    "w": 1,
+    "h": 18,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,1",
+    "type": "circle",
+    "name": "orb_90",
+    "color": "#99e550",
+    "cx": 75,
+    "cy": 26,
+    "r": 1,
+    "filled": true
+  },
+  {
+    "command": "name",
+    "cell": "0,1",
+    "as": "idle_0"
+  },
+  {
+    "command": "clear",
+    "cell": "0,2"
+  },
+  {
+    "command": "draw",
+    "cell": "0,2",
+    "type": "polygon",
+    "name": "robe_91",
+    "color": "#5b6ee1",
+    "points": [
+      [
+        77,
+        44
+      ],
+      [
+        79,
+        31
+      ],
+      [
+        85,
+        31
+      ],
+      [
+        87,
+        44
+      ]
+    ],
+    "filled": true,
+    "surface": {
+      "normal": {
+        "mode": "dome",
+        "depth": 3
+      }
+    }
+  },
+  {
+    "command": "draw",
+    "cell": "0,2",
+    "type": "rect",
+    "name": "robe_trim_92",
+    "color": "#cbdbfc",
+    "x": 77,
+    "y": 43,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,2",
+    "type": "rect",
+    "name": "face_93",
+    "color": "#d9a066",
+    "x": 80,
+    "y": 28,
+    "w": 4,
+    "h": 3,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,2",
+    "type": "rect",
+    "name": "eye_94",
+    "color": "#222034",
+    "x": 83,
+    "y": 29,
+    "w": 1,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,2",
+    "type": "rect",
+    "name": "beard_95",
+    "color": "#cbdbfc",
+    "x": 80,
+    "y": 30,
+    "w": 4,
+    "h": 3,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,2",
+    "type": "polygon",
+    "name": "hat_96",
+    "color": "#3f3f74",
+    "points": [
+      [
+        77,
+        28
+      ],
+      [
+        82,
+        18
+      ],
+      [
+        87,
+        28
+      ]
+    ],
+    "filled": true,
+    "surface": {
+      "normal": {
+        "mode": "dome",
+        "depth": 2
+      }
+    }
+  },
+  {
+    "command": "draw",
+    "cell": "0,2",
+    "type": "rect",
+    "name": "hat_band_97",
+    "color": "#fbf236",
+    "x": 78,
+    "y": 27,
+    "w": 9,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,2",
+    "type": "rect",
+    "name": "staff_98",
+    "color": "#8f563b",
+    "x": 75,
+    "y": 26,
+    "w": 1,
+    "h": 18,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,2",
+    "type": "circle",
+    "name": "orb_99",
+    "color": "#99e550",
+    "cx": 75,
+    "cy": 25,
+    "r": 1,
+    "filled": true
+  },
+  {
+    "command": "name",
+    "cell": "0,2",
+    "as": "idle_1"
+  },
+  {
+    "command": "clear",
+    "cell": "0,3"
+  },
+  {
+    "command": "draw",
+    "cell": "0,3",
+    "type": "polygon",
+    "name": "robe_100",
+    "color": "#5b6ee1",
+    "points": [
+      [
+        77,
+        45
+      ],
+      [
+        79,
+        32
+      ],
+      [
+        85,
+        32
+      ],
+      [
+        87,
+        45
+      ]
+    ],
+    "filled": true,
+    "surface": {
+      "normal": {
+        "mode": "dome",
+        "depth": 3
+      }
+    }
+  },
+  {
+    "command": "draw",
+    "cell": "0,3",
+    "type": "rect",
+    "name": "robe_trim_101",
+    "color": "#cbdbfc",
+    "x": 77,
+    "y": 44,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,3",
+    "type": "rect",
+    "name": "face_102",
+    "color": "#d9a066",
+    "x": 80,
+    "y": 29,
+    "w": 4,
+    "h": 3,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,3",
+    "type": "rect",
+    "name": "eye_103",
+    "color": "#222034",
+    "x": 83,
+    "y": 30,
+    "w": 1,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,3",
+    "type": "rect",
+    "name": "beard_104",
+    "color": "#cbdbfc",
+    "x": 80,
+    "y": 31,
+    "w": 4,
+    "h": 3,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,3",
+    "type": "polygon",
+    "name": "hat_105",
+    "color": "#3f3f74",
+    "points": [
+      [
+        77,
+        29
+      ],
+      [
+        82,
+        19
+      ],
+      [
+        87,
+        29
+      ]
+    ],
+    "filled": true,
+    "surface": {
+      "normal": {
+        "mode": "dome",
+        "depth": 2
+      }
+    }
+  },
+  {
+    "command": "draw",
+    "cell": "0,3",
+    "type": "rect",
+    "name": "hat_band_106",
+    "color": "#fbf236",
+    "x": 78,
+    "y": 28,
+    "w": 9,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,3",
+    "type": "rect",
+    "name": "staff_107",
+    "color": "#8f563b",
+    "x": 75,
+    "y": 21,
+    "w": 1,
+    "h": 24,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,3",
+    "type": "circle",
+    "name": "orb_108",
+    "color": "#99e550",
+    "cx": 75,
+    "cy": 20,
+    "r": 1,
+    "filled": true
+  },
+  {
+    "command": "name",
+    "cell": "0,3",
+    "as": "cast_0"
+  },
+  {
+    "command": "clear",
+    "cell": "0,4"
+  },
+  {
+    "command": "draw",
+    "cell": "0,4",
+    "type": "polygon",
+    "name": "robe_109",
+    "color": "#5b6ee1",
+    "points": [
+      [
+        77,
+        44
+      ],
+      [
+        79,
+        31
+      ],
+      [
+        85,
+        31
+      ],
+      [
+        87,
+        44
+      ]
+    ],
+    "filled": true,
+    "surface": {
+      "normal": {
+        "mode": "dome",
+        "depth": 3
+      }
+    }
+  },
+  {
+    "command": "draw",
+    "cell": "0,4",
+    "type": "rect",
+    "name": "robe_trim_110",
+    "color": "#cbdbfc",
+    "x": 77,
+    "y": 43,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,4",
+    "type": "rect",
+    "name": "face_111",
+    "color": "#d9a066",
+    "x": 80,
+    "y": 28,
+    "w": 4,
+    "h": 3,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,4",
+    "type": "rect",
+    "name": "eye_112",
+    "color": "#222034",
+    "x": 83,
+    "y": 29,
+    "w": 1,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,4",
+    "type": "rect",
+    "name": "beard_113",
+    "color": "#cbdbfc",
+    "x": 80,
+    "y": 30,
+    "w": 4,
+    "h": 3,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,4",
+    "type": "polygon",
+    "name": "hat_114",
+    "color": "#3f3f74",
+    "points": [
+      [
+        77,
+        28
+      ],
+      [
+        82,
+        18
+      ],
+      [
+        87,
+        28
+      ]
+    ],
+    "filled": true,
+    "surface": {
+      "normal": {
+        "mode": "dome",
+        "depth": 2
+      }
+    }
+  },
+  {
+    "command": "draw",
+    "cell": "0,4",
+    "type": "rect",
+    "name": "hat_band_115",
+    "color": "#fbf236",
+    "x": 78,
+    "y": 27,
+    "w": 9,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,4",
+    "type": "rect",
+    "name": "staff_116",
+    "color": "#8f563b",
+    "x": 75,
+    "y": 20,
+    "w": 1,
+    "h": 24,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,4",
+    "type": "circle",
+    "name": "orb_117",
+    "color": "#99e550",
+    "cx": 75,
+    "cy": 19,
+    "r": 2,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,4",
+    "type": "rect",
+    "name": "orb_hot_118",
+    "color": "#ffffff",
+    "x": 75,
+    "y": 19,
+    "w": 1,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "name",
+    "cell": "0,4",
+    "as": "cast_1"
+  },
+  {
+    "command": "clear",
+    "cell": "0,5"
+  },
+  {
+    "command": "draw",
+    "cell": "0,5",
+    "type": "polygon",
+    "name": "robe_119",
+    "color": "#5b6ee1",
+    "points": [
+      [
+        77,
+        44
+      ],
+      [
+        79,
+        31
+      ],
+      [
+        85,
+        31
+      ],
+      [
+        87,
+        44
+      ]
+    ],
+    "filled": true,
+    "surface": {
+      "normal": {
+        "mode": "dome",
+        "depth": 3
+      }
+    }
+  },
+  {
+    "command": "draw",
+    "cell": "0,5",
+    "type": "rect",
+    "name": "robe_trim_120",
+    "color": "#cbdbfc",
+    "x": 77,
+    "y": 43,
+    "w": 11,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,5",
+    "type": "rect",
+    "name": "face_121",
+    "color": "#d9a066",
+    "x": 80,
+    "y": 28,
+    "w": 4,
+    "h": 3,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,5",
+    "type": "rect",
+    "name": "eye_122",
+    "color": "#222034",
+    "x": 83,
+    "y": 29,
+    "w": 1,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,5",
+    "type": "rect",
+    "name": "beard_123",
+    "color": "#cbdbfc",
+    "x": 80,
+    "y": 30,
+    "w": 4,
+    "h": 3,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,5",
+    "type": "polygon",
+    "name": "hat_124",
+    "color": "#3f3f74",
+    "points": [
+      [
+        77,
+        28
+      ],
+      [
+        82,
+        18
+      ],
+      [
+        87,
+        28
+      ]
+    ],
+    "filled": true,
+    "surface": {
+      "normal": {
+        "mode": "dome",
+        "depth": 2
+      }
+    }
+  },
+  {
+    "command": "draw",
+    "cell": "0,5",
+    "type": "rect",
+    "name": "hat_band_125",
+    "color": "#fbf236",
+    "x": 78,
+    "y": 27,
+    "w": 9,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,5",
+    "type": "rect",
+    "name": "staff_126",
+    "color": "#8f563b",
+    "x": 75,
+    "y": 20,
+    "w": 1,
+    "h": 24,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,5",
+    "type": "circle",
+    "name": "orb_127",
+    "color": "#99e550",
+    "cx": 75,
+    "cy": 19,
+    "r": 3,
+    "filled": true
+  },
+  {
+    "command": "draw",
+    "cell": "0,5",
+    "type": "rect",
+    "name": "orb_hot_128",
+    "color": "#ffffff",
+    "x": 75,
+    "y": 19,
+    "w": 1,
+    "h": 1,
+    "filled": true
+  },
+  {
+    "command": "name",
+    "cell": "0,5",
+    "as": "cast_2"
+  },
+  {
+    "command": "group",
+    "sub": "create",
+    "name": "room",
+    "cells": [
+      "0,0"
+    ],
+    "fps": 1
+  },
+  {
+    "command": "group",
+    "sub": "create",
+    "name": "idle",
+    "cells": [
+      "0,1",
+      "0,2"
+    ],
+    "fps": 3
+  },
+  {
+    "command": "group",
+    "sub": "create",
+    "name": "cast",
+    "cells": [
+      "0,3",
+      "0,4",
+      "0,5",
+      "0,4"
+    ],
+    "fps": 10
+  }
+]

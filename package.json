@@ -1,10 +1,10 @@
 {
   "name": "agent-vizard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "license": "MPL-2.0",
-  "description": "MPL-2.0 audio-reactive visual synthesizer, 9-scene music-video/GIF renderer, GLSL shader stage, and LAN/hardware VJ preview for coding agents.",
+  "description": "MPL-2.0 audio-reactive visual synthesizer, 9-scene music-video/GIF renderer with agent-sprites pixel-art layers, GLSL shader stage, and LAN/hardware VJ preview for coding agents.",
   "engines": {
     "node": ">=24"
   },

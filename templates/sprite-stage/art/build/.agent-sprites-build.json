@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "config": "../sprite-project.json",
+  "files": [
+    "window-wizard.png",
+    "window-wizard.atlas.json",
+    "window-wizard.project.json",
+    "contact.png",
+    "preview.html",
+    "verification.json",
+    "operations.json",
+    "window-wizard.normal.png",
+    "window-wizard.normal.atlas.json",
+    "sprite-manifest.json"
+  ]
+}

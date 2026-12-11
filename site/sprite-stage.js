@@ -2,6 +2,8 @@
 // Audio-reactive Agent Sprites Pixel Stage (Scene 10) for the agent-vizard showcase.
 // Renders real MIT Aseprite atlases & paired normal maps from ehartye/agent-sprites.
 
+import { lightSpriteFrame } from './sprite-light.js';
+
 export const SPRITE_STAGE_PARAM_LABELS = [
   'World',
   'Character',
@@ -84,7 +86,6 @@ export class SpriteStageEngine {
     this.assets = {};
     this.ready = false;
     this.litCvs = document.createElement('canvas');
-    this.litCtx = this.litCvs.getContext('2d');
     this.tesselAction = 'idle_right';
     this.tesselHoldUntil = 0;
     this.loadAll();
@@ -132,56 +133,17 @@ export class SpriteStageEngine {
       return;
     }
 
-    const { x: sx, y: sy, w, h } = frameRect;
-    if (this.litCvs.width !== w || this.litCvs.height !== h) {
-      this.litCvs.width = w;
-      this.litCvs.height = h;
-    }
-    const out = this.litCtx.createImageData(w, h);
-    const dst = out.data;
-    const colData = asset.sheetPixels.data;
-    const nrmData = asset.normalPixels.data;
-    const sw = asset.sheetPixels.width;
-
-    const lx = lightPos[0];
-    const ly = lightPos[1];
-    const lz = lightPos[2];
-    const lr = lightRgb[0] / 255;
-    const lg = lightRgb[1] / 255;
-    const lb = lightRgb[2] / 255;
-    const amb = lightMode === 2 ? 0.56 : 0.42;
-    const strength = 0.65 + lampGlow * 1.35;
-
-    for (let py = 0; py < h; py++) {
-      const rowOff = (sy + py) * sw;
-      for (let px = 0; px < w; px++) {
-        const srcIdx = (rowOff + sx + px) * 4;
-        const a = colData[srcIdx + 3];
-        const dstIdx = (py * w + px) * 4;
-        if (a === 0) {
-          dst[dstIdx + 3] = 0;
-          continue;
-        }
-        const nx = (nrmData[srcIdx] / 127.5) - 1;
-        const ny = (nrmData[srcIdx + 1] / 127.5) - 1;
-        const nz = Math.max(0.05, (nrmData[srcIdx + 2] / 127.5) - 1);
-
-        const vx = lx - (px / w - 0.5) * 2;
-        const vy = ly - (py / h - 0.5) * 2;
-        const vz = lz;
-        const inv = 1 / Math.hypot(vx, vy, vz);
-        const ndl = Math.max(0, nx * vx * inv + ny * vy * inv + nz * vz * inv);
-        const rim = lightMode === 1 ? Math.pow(1 - Math.min(1, nz), 2) * lampGlow * 0.9 : 0;
-        const k = ndl * strength + rim;
-
-        dst[dstIdx] = Math.min(255, colData[srcIdx] * (amb + k * (0.45 + 0.55 * lr)));
-        dst[dstIdx + 1] = Math.min(255, colData[srcIdx + 1] * (amb + k * (0.45 + 0.55 * lg)));
-        dst[dstIdx + 2] = Math.min(255, colData[srcIdx + 2] * (amb + k * (0.45 + 0.55 * lb)));
-        dst[dstIdx + 3] = a;
-      }
-    }
-
-    this.litCtx.putImageData(out, 0, 0);
+    lightSpriteFrame(
+      this.litCvs,
+      asset.sheetPixels,
+      asset.normalPixels,
+      frameRect,
+      lightMode,
+      lampGlow,
+      lightPos,
+      lightRgb,
+    );
+    const { w, h } = frameRect;
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     if (flipX) {

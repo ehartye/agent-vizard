@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "frameCount": 19,
+  "dimensions": {
+    "width": 576,
+    "height": 54
+  },
+  "tags": [
+    "cast",
+    "idle",
+    "room"
+  ],
+  "errors": [],
+  "warnings": [],
+  "artifacts": {
+    "atlas": "window-wizard.atlas.json",
+    "image": "window-wizard.png",
+    "contactSheet": "contact.png"
+  },
+  "contactSheet": {
+    "tiles": 6,
+    "frames": 19
+  }
+}
