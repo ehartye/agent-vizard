@@ -461,7 +461,7 @@ body.theater-mode .crt-bezel { width: 100vw; height: 100vh; border: none; border
   gap: 16px;
   align-items: center;
 }
-.suite-card video {
+.suite-card img {
   display: block;
   width: 100%;
   height: auto;
